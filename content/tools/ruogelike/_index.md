@@ -21,6 +21,7 @@ title: "迷你游戏"
     .mid-strip-header { padding: 8px 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-size: 0.85em; color: #666; }
     .mid-strip-close { cursor: pointer; color: #999; border: none; background: none; font-family: inherit; font-size: 1em; padding: 0 4px; }
     .mid-strip-log { flex: 1; padding: 10px 12px; overflow-y: auto; font-size: 0.8em; color: #666; line-height: 1.6; }
+    .mid-strip-log .quote { display: block; margin: 4px 0; padding-left: 8px; border-left: 2px solid #e0c9a0; color: #8a6d3b; font-style: italic; font-size: 0.95em; }
     .side-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
     .side-col.player { flex: 4; }
     .side-col.enemy  { flex: 6; }
@@ -39,6 +40,7 @@ title: "迷你游戏"
     .fx-slot.stat  { border-color: #a06b8f; background: #fbeaf2; color: #8f3a5f; }
     .fx-slot.atk   { border-color: #a04040; background: #fff0f0; color: #a04040; }
     .fx-slot.debug { border-color: #7030a0; background: #f5f0fa; color: #7030a0; }
+    .fx-slot.intent { border-color: #c99; background: #fff5f5; color: #a33; }
     .portrait { flex: 1; min-height: 180px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #bbb; font-size: 0.9em; }
     .enemy-mid { display: flex; gap: 8px; flex: 1; min-height: 0; }
     .enemy-portrait { flex: 1; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #bbb; font-size: 0.9em; }
@@ -132,6 +134,7 @@ title: "迷你游戏"
     .spire-name { font-size: 1.3em; font-weight: 600; color: #222; margin-bottom: 8px; }
     .spire-passive-name { font-size: 0.85em; font-weight: 600; color: #7030a0; background: #f5f0fa; border: 1px solid #d0b0e0; display: inline-block; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
     .spire-desc { font-size: 0.9em; color: #555; line-height: 1.6; flex: 1; }
+    .spire-intro { font-size: 0.85em; color: #888; font-style: italic; margin-top: 8px; line-height: 1.5; min-height: 1.2em; }
     .spire-stat { font-size: 0.85em; color: #999; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee; }
     .spire-wheel { flex: 1; overflow-y: auto; min-height: 0; scrollbar-width: thin; }
     .spire-wheel-item { padding: 10px 14px; margin: 4px 0; border-radius: 6px; cursor: pointer; color: #333; user-select: none; font-size: 0.95em; }
@@ -159,6 +162,7 @@ title: "迷你游戏"
             <div class="spire-name" id="char-name-display">—</div>
             <div class="spire-passive-name" id="char-passive-display" style="display:none;">被动：—</div>
             <div class="spire-desc" id="char-desc-display">请从右侧列表选择角色</div>
+            <div class="spire-intro" id="char-intro-display"></div>
             <div class="spire-stat" id="char-stat-display"></div>
         </div>
         <div class="spire-col spire-col-wheel"><div class="spire-wheel" id="char-wheel"></div></div>
@@ -185,7 +189,7 @@ title: "迷你游戏"
 <div id="arena">
     <div class="side-col player">
         <div class="hp-row">
-            <div class="hp-bar"><div class="fill" id="player-hp-fill"></div><div class="text"><span id="player-hp">80</span> / <span id="player-maxhp">80</span></div></div>
+            <div class="hp-bar"><div class="fill" id="player-hp-fill"></div><div class="text"><span id="player-hp">200</span> / <span id="player-maxhp">200</span></div></div>
             <div class="block-indicator" id="player-block">0</div>
         </div>
         <div class="fx-row" id="player-fx" title="点击查看所有效果"></div>
@@ -200,7 +204,7 @@ title: "迷你游戏"
     </div>
     <div class="side-col enemy">
         <div class="hp-row">
-            <div class="hp-bar"><div class="fill" id="enemy-hp-fill"></div><div class="text"><span id="enemy-hp">50</span> / <span id="enemy-maxhp">50</span></div></div>
+            <div class="hp-bar"><div class="fill" id="enemy-hp-fill"></div><div class="text"><span id="enemy-hp">200</span> / <span id="enemy-maxhp">200</span></div></div>
             <div class="block-indicator" id="enemy-block">0</div>
         </div>
         <div class="fx-row" id="enemy-fx" title="点击查看所有效果"></div>
@@ -241,37 +245,52 @@ title: "迷你游戏"
 <div id="discard-modal"><div class="search-box-modal"><h3>选择 <span id="discard-required">2</span> 张牌弃置</h3><div class="search-grid" id="discard-grid"></div><div style="text-align:right;"><div id="discard-confirm" class="modal-btn">确认</div></div></div></div>
 
 <script>
+/* ============================================================
+ * 全局状态与常量
+ * 说明：显示层术语统一为「防护」，内部变量仍用 block。
+ * ============================================================ */
 let CARD_LIBRARY = {}, CHARACTER_LIBRARY = {}, ENEMY_LIBRARY = {}, LOG = {}, state = null, nextCardUid = 1;
 let selectedCharKey = null, selectedEnemyKey = null, GLOSSARY_DATA = [];
 const BASE_HAND_LIMIT = 8, BASE_DRAW_PER_TURN = 5, BASE_QUEUE_LIMIT = 4;
+const INTENT_CAP = 5;
 const isTouchOnly = window.matchMedia('(hover: none)').matches;
 
 function bindEvent(id, event, fn) { const el = document.getElementById(id); if (el) el.addEventListener(event, fn); }
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
 
-function getDeepValue(obj, path) {
-    return path.split('.').reduce((acc, part) => acc && acc[part], obj);
-}
+function getDeepValue(obj, path) { return path.split('.').reduce((acc, part) => acc && acc[part], obj); }
 
-// 核心日志工具：自动填值，防崩溃
 function logT(key, params = {}) {
     let text = getDeepValue(LOG, key) || `<缺少文本: ${key}>`;
-    for (const [k, v] of Object.entries(params)) {
-        text = text.replace(new RegExp(`\\$\\{${k}\\}`, 'g'), v);
-    }
+    for (const [k, v] of Object.entries(params)) text = text.replace(new RegExp(`\\$\\{${k}\\}`, 'g'), v);
     if (state && state.log) state.log.push(text);
     else console.log(text);
 }
 
+/* 风味台词钩子：按时机随机抽一句，同一时机默认每场只播一次 */
+function say(moment, opts = {}) {
+    if (!state || !state.character) return;
+    const pool = state.character.quotes?.[moment];
+    if (!pool || pool.length === 0) return;
+    state.saidOnce = state.saidOnce || {};
+    if (state.saidOnce[moment] && !opts.repeat) return;
+    state.saidOnce[moment] = true;
+    const line = pool[Math.floor(Math.random() * pool.length)];
+    if (state.log) state.log.push(`<span class="quote">「${line}」</span>`);
+}
+
 function isSpecialCard(card) { return card?.tags?.includes('special') || card?.isChoice; }
 
+/* ============================================================
+ * 卡牌实例
+ * ============================================================ */
 function showCardTooltip(card, el) {
     const tip = document.getElementById('card-tooltip');
     let extra = '';
     if (card.states?.newborn) extra += '<br><span style="color:#9fc0e8;">[新生] 数值 -50%</span>';
     if (card.states?.mature) extra += '<br><span style="color:#e8c060;">[成熟] 数值 +100%</span>';
-    if (card.states?.frostExtend) extra += '<br><span style="color:#7fb8d8;">[侵袭] 施加霜冻改为延长</span>';
+    if (card.states?.frostExtend) extra += '<br><span style="color:#7fb8d8;">[降温] 施加霜冻改为延长</span>';
     tip.innerHTML = `<div class="tip-name">${card.name}</div><div class="tip-desc">${card.description}${extra}</div>`;
     tip.classList.add('active');
     const rect = el.getBoundingClientRect(), tipRect = tip.getBoundingClientRect();
@@ -293,15 +312,17 @@ function makeCard(id) {
 }
 
 const CARD_GENERATORS = {
-    chase: () => ({ id: 'chase', name: '追击', description: '造成 本回合攻击次数 × 2 + 调试次数 × 4 的伤害。', tags: ['special', 'attack'], states: {}, effects: [{ type: 'specialDamage' }], uid: nextCardUid++ }),
-    fill: () => ({ id: 'fill', name: '虚构', description: '造成 1 点伤害，获得 1 点格挡。', tags: ['special', 'attack', 'buff'], states: {}, effects: [{ type: 'damage', value: 1 }, { type: 'block', value: 1 }], uid: nextCardUid++ }),
-    choice: () => ({ id: 'choice', name: '祈愿', description: '抉择「造成 6 点伤害/获得 5 点格挡」。', tags: ['special'], isChoice: true, states: {}, effects: [], uid: nextCardUid++ }),
-    chant_attack: () => ({ id: 'chant_attack', name: '吟诵攻击', description: '造成 6 点伤害。', tags: ['special', 'attack'], states: {}, effects: [{ type: 'damage', value: 6 }], uid: nextCardUid++ })
+    chase: () => ({ id: 'chase', name: '追击', description: '三段伤害：2 × 攻击次数；4 × 调试次数；当前攻击力加成（仅此段吃攻击力）。', tags: ['special', 'attack'], states: {}, effects: [{ type: 'chaseThreeStage' }], uid: nextCardUid++ }),
+    fill: () => ({ id: 'fill', name: '虚构', description: '造成 1 点伤害，获得 1 点防护。', tags: ['special', 'attack', 'buff'], states: {}, effects: [{ type: 'damage', value: 1 }, { type: 'block', value: 1 }], uid: nextCardUid++ }),
+    chant_attack: () => ({ id: 'chant_attack', name: '吟诵攻击', description: '造成 6 点伤害。', tags: ['special', 'attack'], states: {}, effects: [{ type: 'damage', value: 6 }], uid: nextCardUid++ }),
+    yingbian: () => ({ id: 'yingbian', name: '应变', description: '切换当前意图。', tags: ['special'], states: {}, effects: [{ type: 'switchIntent' }], uid: nextCardUid++ })
 };
 function generateCard(key) { return CARD_GENERATORS[key] ? CARD_GENERATORS[key]() : null; }
 
+/* ============================================================
+ * 玩家效果
+ * ============================================================ */
 function getAttackBonus() { return state?.player?.effects?.filter(e => e.type === 'attackBonus').reduce((s, e) => s + e.value, 0) || 0; }
-function getDebugPower() { return state?.player?.effects?.filter(e => e.type === 'debug_power').reduce((s, e) => s + e.value, 0) || 0; }
 function getDebugTimes() { return state?.player?.effects?.filter(e => e.type === 'debug_times').reduce((s, e) => s + e.value, 0) || 0; }
 function getDebugPierce() { return state?.player?.effects?.filter(e => e.type === 'debug_pierce').reduce((s, e) => s + e.value, 0) || 0; }
 function getDebugVuln() { return state?.player?.effects?.filter(e => e.type === 'debug_vuln').reduce((s, e) => s + e.value, 0) || 0; }
@@ -314,8 +335,78 @@ function tickPlayerEffects() {
     if (before - state.player.effects.length > 0) logT('status.buffExpired');
 }
 
+/* ============================================================
+ * 意图系统（B）
+ * ============================================================ */
+function initIntentSystem() {
+    state.player.intent = 'attack';
+    state.player.attackIntent = 0;
+    state.player.defendIntent = 0;
+}
+
+function getIntentCount(side) {
+    return side === 'attack' ? (state.player.attackIntent || 0) : (state.player.defendIntent || 0);
+}
+
+function setIntentCount(side, val) {
+    if (side === 'attack') state.player.attackIntent = Math.max(0, Math.min(INTENT_CAP, val));
+    else state.player.defendIntent = Math.max(0, Math.min(INTENT_CAP, val));
+}
+
+function switchIntent(keepHalf = false) {
+    const cur = state.player.intent;
+    const next = cur === 'attack' ? 'defend' : 'attack';
+    let keep = 0;
+    if (keepHalf) keep = Math.floor(getIntentCount(cur) / 2);
+    // 普通切换：两边清零；吟诵切换：保留一半覆盖到新意图
+    state.player.attackIntent = 0;
+    state.player.defendIntent = 0;
+    state.player.intent = next;
+    if (keepHalf) setIntentCount(next, keep);
+    logT('intent.switch', { to: next === 'attack' ? '攻击意图' : '防御意图', keep });
+}
+
+/* 判断一张牌属于哪类，用于意图增益/削弱 */
+function getIntentCategory(card) {
+    const hasAtk = card.tags?.includes('attack');
+    const hasBuff = card.tags?.includes('buff');
+    if (hasAtk && hasBuff) return 'mixed';
+    if (hasAtk) return 'attack';
+    if (hasBuff) return 'buff';
+    return 'none';
+}
+
+/* 意图倍率：返回 { buffMul, nerfMul }，作用于首数值 */
+function getIntentMultiplier(card) {
+    if (state.character?.passive?.type !== 'intent') return { buffMul: 1, nerfMul: 1 };
+    const cat = getIntentCategory(card);
+    if (cat === 'mixed' || cat === 'none') return { buffMul: 1, nerfMul: 1 };
+    const cur = state.player.intent;
+    // 增益：当前意图对应牌种；削弱：对方意图对应牌种
+    const isBuff = (cur === 'attack' && cat === 'attack') || (cur === 'defend' && cat === 'buff');
+    const isNerf = (cur === 'attack' && cat === 'buff') || (cur === 'defend' && cat === 'attack');
+    const cnt = getIntentCount(cur);
+    if (isBuff) return { buffMul: 1 + (0.10 + 0.05 * Math.max(0, cnt - 1)) * (cnt > 0 ? 1 : 0), nerfMul: 1 };
+    if (isNerf) return { buffMul: 1, nerfMul: 1 - Math.min(0.15, 0.05 + 0.025 * Math.max(0, cnt - 1)) };
+    return { buffMul: 1, nerfMul: 1 };
+}
+
+function applyIntentToValue(card, base) {
+    const { buffMul, nerfMul } = getIntentMultiplier(card);
+    return Math.round(base * buffMul * nerfMul);
+}
+
+/* ============================================================
+ * 霜冻 / 敌方 debuff
+ * ============================================================ */
 function getFrostTurns() { return state.enemy.debuffs.find(d => d.type === 'frost')?.turnsLeft || 0; }
+
 function applyFrost(amount) {
+    // 侵袭标签：结算期间施加窗口，改为延长
+    if (state.resolvingCard?.states?.frostExtend && getFrostTurns() > 0) {
+        extendFrost(amount);
+        return;
+    }
     const frost = state.enemy.debuffs.find(d => d.type === 'frost');
     if (!frost) { state.enemy.debuffs.push({ type: 'frost', turnsLeft: amount }); logT('frost.apply', { amount }); }
     else if (amount > frost.turnsLeft) { frost.turnsLeft = amount; logT('frost.refresh', { amount }); }
@@ -336,19 +427,55 @@ function getEnemyStatDown() {
     return { atkDown, blockDown };
 }
 
+/* ============================================================
+ * 吟诵（全局）：挂在单位身上，倒计时 1 回合，同名最早为准
+ * ============================================================ */
+function addChant(sourceId, countdown, payload) {
+    state.player.chants = state.player.chants || [];
+    // 同名（按来源牌名）已存在则忽略
+    if (state.player.chants.some(c => c.sourceId === sourceId)) return false;
+    state.player.chants.push({ sourceId, countdown, payload });
+    return true;
+}
+function tickChants() {
+    const chants = state.player.chants || [];
+    const firing = chants.filter(c => c.countdown <= 1);
+    state.player.chants = chants.filter(c => c.countdown > 1).map(c => { c.countdown -= 1; return c; });
+    for (const c of firing) {
+        if (c.payload?.type === 'switchHalf') switchIntent(true);
+        if (c.payload?.type === 'addIntent') {
+            // 触发时读当前意图
+            setIntentCount(state.player.intent, getIntentCount(state.player.intent) + (c.payload.value || 0));
+            logT('chant.addIntent', { value: c.payload.value });
+        }
+    }
+}
+
+/* ============================================================
+ * 被动：插入牌 / 追加追击
+ * ============================================================ */
 function runInsertCardPassive(trigger) {
     const passive = state.character?.passive;
-    if (passive?.type !== 'insertCard' || passive.trigger !== trigger || (passive.oncePerTurn && state.passiveUsedThisTurn)) return false;
-    const isHand = passive.target === 'hand', container = isHand ? state.hand : state.queue, limit = isHand ? state.handLimit : state.queueLimit;
-    let inserted = 0;
-    if (passive.count === 'fillToLimit') {
-        while (container.length < limit) { const card = generateCard(passive.card); if (!card) break; container.push(card); inserted++; }
-    } else {
-        const n = passive.count || 1;
-        for (let i = 0; i < n; i++) { const card = generateCard(passive.card); if (!card) break; container.push(card); inserted++; }
+    if (!passive) return false;
+    // A：填充虚构
+    if (passive.type === 'insertCard' && passive.trigger === trigger) {
+        const isHand = passive.target === 'hand', container = isHand ? state.hand : state.queue, limit = isHand ? state.handLimit : state.queueLimit;
+        let inserted = 0;
+        if (passive.count === 'fillToLimit') {
+            while (container.length < limit) { const card = generateCard(passive.card); if (!card) break; container.push(card); inserted++; }
+        }
+        if (inserted > 0) logT('passive.insertCard', { name: state.character.name, inserted });
+        return inserted > 0;
     }
-    if (inserted > 0) { state.passiveUsedThisTurn = true; logT('passive.insertCard', { name: state.character.name, inserted }); }
-    return inserted > 0;
+    // B：生成应变
+    if (passive.type === 'intent' && trigger === 'turnStart') {
+        if (!state.hand.some(c => c.id === 'yingbian')) {
+            const card = generateCard('yingbian');
+            if (card) { state.hand.push(card); logT('passive.insertCard', { name: state.character.name, inserted: 1 }); }
+        }
+        return true;
+    }
+    return false;
 }
 
 function runAppendSpecialAttack() {
@@ -367,17 +494,26 @@ function runDelayedCardEffects() {
     }
 }
 
-function snapshotQueuePositions() { state.queue.forEach((card, i) => { card.queuePosition = i + 1; }); }
+/* ============================================================
+ * 队列快照（修复 queuePosition 错位）
+ * ============================================================ */
+function snapshotQueuePositions() {
+    state.queueSnapshot = state.queue.slice();
+    state.queue.forEach((card, i) => { card.queuePosition = i + 1; });
+}
+
+/* 标签倍率：跟标签走，不跟角色走 */
 function getCardStateMultiplier(card) {
     if (!card?.states) return 1;
-    const passive = state.character?.passive;
-    if (passive?.type !== 'matureHand') return 1;
-    if (card.states.mature) return passive.matureMultiplier ?? 2;
-    if (card.states.newborn) return passive.newbornMultiplier ?? 0.5;
+    if (card.states.mature) return 2;
+    if (card.states.newborn) return 0.5;
     return 1;
 }
-function makeDefaultSpecialAttackConfig() { return { perAttack: 2, perDebug: 4, flatBonus: 0, minDamage: 0, bonusAttacks: 0, extraEffects: [] }; }
+function makeDefaultSpecialAttackConfig() { return { perAttack: 2, perDebug: 4, flatBonus: 0 }; }
 
+/* ============================================================
+ * 敌人意图与被动
+ * ============================================================ */
 function rollEnemyIntentFromPool(pool) {
     const total = pool.reduce((s, e) => s + (e.weight || 1), 0); let r = Math.random() * total;
     for (const entry of pool) { r -= (entry.weight || 1); if (r <= 0) { const intent = { type: entry.type, value: entry.value }; if (entry.times) intent.times = entry.times; return intent; } }
@@ -396,247 +532,102 @@ function getDamageCapRemaining() { const v = runEnemyPassive('getRemainingDamage
 function onPlayerDealtHpDamage(state, amount) {
     if (amount <= 0) return;
     const charPassive = state.character?.passive;
-    if (charPassive?.type === 'reduceEnemyQueueLimit' && state.enemy.nextQueueLimitPenalty < charPassive.value) {
-        state.enemy.nextQueueLimitPenalty = charPassive.value; logT('passive.queueLimitDown', { name: state.character.name, value: charPassive.value });
-    }
+    // Snowy：造成直接伤害时施加霜冻（dot 伤害也算）
     if (charPassive?.type === 'applyFrostOnHpDamage') applyFrost(charPassive.value || 1);
 }
 
+/* ============================================================
+ * 伤害结算（统一入口，修复 vuln / 意图）
+ * ============================================================ */
+function dealDirectDamage(state, amount, opts = {}) {
+    if (amount <= 0) return 0;
+    let dmg = amount;
+    // 易伤：每级 +X%（vuln 现在真正参与计算）
+    const vuln = state.enemy.debuffs.filter(d => d.type === 'vuln').reduce((s, d) => s + d.value, 0);
+    if (vuln > 0) dmg = Math.round(dmg * (1 + 0.1 * vuln));
+    const absorbed = Math.min(state.enemy.block, opts.pierce ? Math.max(0, dmg - opts.pierce) : dmg);
+    state.enemy.block -= absorbed;
+    const real = Math.min(dmg - absorbed, getDamageCapRemaining());
+    state.enemy.hp = Math.max(0, state.enemy.hp - real);
+    state.enemy.damageTakenThisTurn += real;
+    state.currentCardRealDamage += real;
+    return real;
+}
+
+/* ============================================================
+ * 效果处理器
+ * ============================================================ */
 const EFFECT_HANDLERS = {
     damage(state, effect) {
-        const mult = getCardStateMultiplier(state.resolvingCard), tempBonus = getAttackBonus();
-        let baseDmg = Math.floor((effect.value || 0) * mult) + tempBonus;
-        
-        if (state.resolvingCard.id === 'spell_lianxie') {
-            baseDmg += (state.specialPlayedThisTurn || 0) * 3;
-            logT('special.damageBySpecialCount', { dmg: baseDmg, base: Math.floor(effect.value * mult) + tempBonus, bonus: (state.specialPlayedThisTurn || 0) * 3 });
-        }
-
-        const repeat = state.character?.passive?.type === 'extraDamageRepeat' ? state.character.passive : null;
+        const mult = getCardStateMultiplier(state.resolvingCard);
+        let base = Math.floor((effect.value || 0) * mult);
+        base = applyIntentToValue(state.resolvingCard, base);
+        base += getAttackBonus();
         const isCombo = state.resolvingCard?.tags?.includes('combo');
-        const admin = state.resolvingCard.adminPrivilege || {};
-        const times = (effect.times || 1) + (repeat && isCombo ? repeat.value : 0) + (admin.times || 0);
-
-        let totalReal = 0, pierceLeft = admin.pierce || 0;
+        const repeat = state.character?.passive?.type === 'extraDamageRepeat' && isCombo ? state.character.passive.value : 0;
+        let times = (effect.times || 1) + repeat;
+        let totalReal = 0;
+        const pierce = getDebugPierce();
         for (let r = 0; r < times; r++) {
             if (state.enemy.hp <= 0) break;
-            let p = Math.min(pierceLeft, baseDmg); pierceLeft -= p;
-            let b = baseDmg - p, absorbed = Math.min(state.enemy.block, b);
-            state.enemy.block -= absorbed; let real = p + (b - absorbed);
-            real = Math.min(real, getDamageCapRemaining());
-            state.enemy.hp = Math.max(0, state.enemy.hp - real); state.enemy.damageTakenThisTurn += real;
-            totalReal += real;
+            totalReal += dealDirectDamage(state, base, { pierce: r === 0 ? pierce : 0 });
         }
-        state.currentCardRealDamage += totalReal;
-        
-        if (state.resolvingCard.id !== 'spell_lianxie') {
-            logT('cards.damage', { baseDmg, times, totalReal });
-        }
+        logT('cards.damage', { baseDmg: base, times, totalReal });
         onPlayerDealtHpDamage(state, totalReal);
-        if (admin.vuln) state.enemy.debuffs.push({ type: 'vuln', value: admin.vuln, turnsLeft: 2 });
-    },
-    
-    damageByLostHp(state, effect) {
-        const mult = getCardStateMultiplier(state.resolvingCard);
-        const base = Math.floor((effect.base || 0) * mult) + getAttackBonus();
-        const lostRatio = (state.enemy.maxHp - state.enemy.hp) / state.enemy.maxHp;
-        const bonus = Math.floor(lostRatio * (effect.flat + state.enemy.maxHp * effect.scale));
-        const dmg = base + bonus;
-        const absorbed = Math.min(state.enemy.block, dmg);
-        state.enemy.block -= absorbed;
-        const real = Math.min(dmg - absorbed, getDamageCapRemaining());
-        state.enemy.hp = Math.max(0, state.enemy.hp - real);
-        state.enemy.damageTakenThisTurn += real;
-        state.currentCardRealDamage += real;
-        logT('cards.damageByLostHp', { dmg, base, bonus });
-        onPlayerDealtHpDamage(state, real);
     },
 
     damageWithPierce(state, effect) {
-        const mult = getCardStateMultiplier(state.resolvingCard), tempBonus = getAttackBonus();
-        const total = Math.floor((effect.value || 0) * mult) + tempBonus;
-        const p = Math.min(effect.pierce || 0, total);
-        const absorbed = Math.min(state.enemy.block, total - p);
-        state.enemy.block -= absorbed;
-        const real = Math.min(p + (total - p - absorbed), getDamageCapRemaining());
-        state.enemy.hp = Math.max(0, state.enemy.hp - real);
-        state.enemy.damageTakenThisTurn += real;
-        state.currentCardRealDamage += real;
-        logT('cards.damageByPierce', { total, p });
+        const mult = getCardStateMultiplier(state.resolvingCard);
+        let total = Math.floor((effect.value || 0) * mult);
+        total = applyIntentToValue(state.resolvingCard, total) + getAttackBonus();
+        const real = dealDirectDamage(state, total, { pierce: effect.pierce || 0 });
+        logT('cards.damageByPierce', { total, p: effect.pierce || 0 });
         onPlayerDealtHpDamage(state, real);
     },
 
-    damageByBalance(state, effect) {
-        const tempBonus = getAttackBonus();
-        let atk = 0, buff = 0;
-        for (let i = 0; i < state.resolvingCard.queuePosition - 1; i++) {
-            const c = state.queue[i]; if (c.tags.includes('attack')) atk++; else if (c.tags.includes('buff')) buff++;
-        }
-        const diff = Math.abs(atk - buff);
-        const times = Math.max(1, Math.floor((state.queueLimit - diff) / 2 + 1));
-        const baseDmg = 3 + tempBonus;
-        let total = 0;
-        for (let r = 0; r < times; r++) {
-            const absorbed = Math.min(state.enemy.block, baseDmg);
-            state.enemy.block -= absorbed;
-            const real = Math.min(baseDmg - absorbed, getDamageCapRemaining());
-            state.enemy.hp = Math.max(0, state.enemy.hp - real); total += real; state.enemy.damageTakenThisTurn += real;
-        }
-        state.currentCardRealDamage += total;
-        logT('cards.damageByBalance', { diff, times, total });
-        onPlayerDealtHpDamage(state, total);
-    },
-
-    damageWithPierceCondition(state, effect) {
-        const base = Math.floor((effect.value || 0) * getCardStateMultiplier(state.resolvingCard)) + getAttackBonus();
-        const isPierce = state.enemy.block > base * 1.5;
-        const pierce = isPierce ? 2 : 0;
-        const blockable = base - pierce;
-        const absorbed = Math.min(state.enemy.block, blockable);
-        state.enemy.block -= absorbed;
-        const real = Math.min(pierce + (blockable - absorbed), getDamageCapRemaining());
-        state.enemy.hp = Math.max(0, state.enemy.hp - real);
-        state.enemy.damageTakenThisTurn += real;
-        state.currentCardRealDamage += real;
-        logT('special.insight', { isPierce: isPierce ? '触发穿透 2' : '未触发穿透', real });
+    lostHpDamage(state, effect) {
+        const mult = getCardStateMultiplier(state.resolvingCard);
+        let base = Math.floor((effect.flat || 0) * mult);
+        base = applyIntentToValue(state.resolvingCard, base) + getAttackBonus();
+        const bonus = Math.floor((state.enemy.maxHp - state.enemy.hp) * (effect.lostHpPercent || 0));
+        const dmg = base + bonus;
+        const real = dealDirectDamage(state, dmg);
+        logT('special.lostHpDamage', { dmg, base, bonus });
         onPlayerDealtHpDamage(state, real);
     },
 
-    damageByGainCards(state, effect) {
-        const base = effect.value + getAttackBonus();
-        let buffs = state.queue.filter(c => c.tags.includes('buff')).length;
-        let mult = buffs >= 3 ? 1 : (buffs > 0 ? 1.5 : 2);
-        const dmg = Math.floor(base * mult);
-        const absorbed = Math.min(state.enemy.block, dmg);
-        state.enemy.block -= absorbed;
-        const real = Math.min(dmg - absorbed, getDamageCapRemaining());
-        state.enemy.hp = Math.max(0, state.enemy.hp - real); state.enemy.damageTakenThisTurn += real;
-        state.currentCardRealDamage += real;
-        logT('cards.damageByGainCards', { buffs, real });
+    damagePerFrost(state, effect) {
+        const mult = getCardStateMultiplier(state.resolvingCard);
+        let base = Math.floor((effect.base || 0) * mult);
+        base = applyIntentToValue(state.resolvingCard, base) + getAttackBonus();
+        const frost = getFrostTurns();
+        const frostAdd = frost * (effect.perFrost || 0);
+        const dmg = base + frostAdd;
+        const real = dealDirectDamage(state, dmg);
+        logT('special.damagePerFrost', { dmg, base, frostAdd });
         onPlayerDealtHpDamage(state, real);
     },
 
-    damageAndBlockByQueue(state, effect) {
-        let atk = 0, buff = 0;
-        for (let i = 0; i < state.resolvingCard.queuePosition - 1; i++) {
-            const c = state.queue[i]; if (c.tags.includes('attack')) atk++; else if (c.tags.includes('buff')) buff++;
-        }
-        const dmg = effect.base + atk * 2 + getAttackBonus();
-        const blk = effect.block + buff * 2;
-        state.player.block += blk;
-        const absorbed = Math.min(state.enemy.block, dmg);
-        state.enemy.block -= absorbed;
-        const real = Math.min(dmg - absorbed, getDamageCapRemaining());
-        state.enemy.hp = Math.max(0, state.enemy.hp - real); state.enemy.damageTakenThisTurn += real;
-        state.currentCardRealDamage += real;
-        logT('special.resonance', { real, blk });
-        onPlayerDealtHpDamage(state, real);
-    },
-
-    healOrBlock(state, effect) {
-        let intentAtk = 0; state.enemy.queue.forEach(i => { if (i.type === 'attack') intentAtk += i.value * (i.times||1); });
-        if (intentAtk >= effect.threshold) {
-            const heal = Math.min(effect.value, state.player.maxHp - state.player.hp);
-            state.player.hp += heal;
-            const over = effect.value - heal;
-            if (over > 0) state.player.block += over;
-            logT('cards.healOrBlock_heal', { heal, over });
-        } else {
-            state.player.block += effect.value; logT('cards.healOrBlock_block', { value: effect.value });
-        }
-    },
-
-    debugPower(state, effect) {
-        state.specialAttackConfig.perAttack += effect.pAtk; state.specialAttackConfig.perDebug += effect.pDbg;
-        logT('debug.power');
-    },
-
-    debugTimes(state, effect) { addTimedEffect('debug_times', effect.value, effect.turns); logT('debug.times', { value: effect.value }); },
-    debugPierce(state, effect) { addTimedEffect('debug_pierce', effect.value, effect.turns); logT('debug.pierce', { value: effect.value }); },
-    debugVuln(state, effect) { addTimedEffect('debug_vuln', effect.value, effect.turns); logT('debug.vuln'); },
-
-    debugCall(state, effect) {
-        const admin = {
-            pierce: getDebugPierce(), times: getDebugTimes(), vuln: getDebugVuln(),
-            pAtk: state.specialAttackConfig.perAttack, pDbg: state.specialAttackConfig.perDebug
-        };
-        let count = 0;
-        for (const c of state.queue) {
-            if (!c.tags.includes('special') && c.tags.includes('attack')) { c.adminPrivilege = admin; count++; }
-        }
-        logT('debug.call', { count });
-    },
-
-    specialDamage(state, effect) {
-        const cfg = state.specialAttackConfig, debugCount = state.debugCountThisTurn || 0;
-        let base = (state.attacksThisTurn * cfg.perAttack) + (debugCount * cfg.perDebug) + getAttackBonus();
-        const times = 1 + getDebugTimes();
-        let totalReal = 0, totalAbsorbed = 0, pierceLeft = getDebugPierce();
-        for (let i = 0; i < times; i++) {
-            let p = Math.min(pierceLeft, base); pierceLeft -= p;
-            let b = base - p, absorbed = Math.min(state.enemy.block, b); state.enemy.block -= absorbed;
-            let real = Math.min(p + (b - absorbed), getDamageCapRemaining());
-            state.enemy.hp = Math.max(0, state.enemy.hp - real); state.enemy.damageTakenThisTurn += real;
-            totalReal += real; totalAbsorbed += absorbed;
-        }
-        state.currentCardRealDamage += totalReal;
-        logT('special.specialDamage_hit', { base, times, totalReal });
+    damageComboPerFrost(state, effect) {
+        const mult = getCardStateMultiplier(state.resolvingCard);
+        let base = Math.floor((effect.baseValue || 0) * mult);
+        base = applyIntentToValue(state.resolvingCard, base) + getAttackBonus();
+        const times = (effect.baseTimes || 0) + getFrostTurns() * (effect.perFrost || 0);
+        let totalReal = 0;
+        for (let r = 0; r < times; r++) { if (state.enemy.hp <= 0) break; totalReal += dealDirectDamage(state, base); }
+        logT('special.damageComboPerFrost', { base, times, totalReal });
         onPlayerDealtHpDamage(state, totalReal);
-
-        const statDownVal = state.player.effects.filter(e => e.type === 'debug_statdown').reduce((s, e) => s + e.value, 0);
-        if (statDownVal > 0) {
-            const ext = state.enemy.debuffs.find(d => d.type === 'stat_down');
-            if (ext) { if (statDownVal > ext.value) { ext.value = statDownVal; ext.turnsLeft = 2; } }
-            else state.enemy.debuffs.push({ type: 'stat_down', value: statDownVal, turnsLeft: 2 });
-            logT('special.specialDamage_statDown', { val: statDownVal });
-        }
-        if (state.player.effects.some(e => e.type === 'debug_blockgain') && totalAbsorbed > 0) {
-            state.player.block += totalAbsorbed;
-            logT('special.specialDamage_blockGain', { absorbed: totalAbsorbed });
-        }
-        if (getDebugVuln() > 0) state.enemy.debuffs.push({ type: 'vuln', value: getDebugVuln(), turnsLeft: 2 });
     },
 
     block(state, effect) {
-        if (state.resolvingCard.id === 'spell_xuji') {
-            (async () => {
-                if (state.hand.length > 0) {
-                    await new Promise(resolve => {
-                        openDiscardModal(1, (cards) => {
-                            for (const c of cards) {
-                                const idx = state.hand.indexOf(c);
-                                if (idx >= 0) state.hand.splice(idx, 1);
-                                c.states = {}; state.playedPile.push(c);
-                            }
-                            render(); resolve();
-                        });
-                    });
-                }
-                const wish = generateCard('choice');
-                if (wish) state.hand.push(wish);
-                addTimedEffect('attackBonus', 2, 2);
-                render();
-                logT('special.xuji');
-            })();
-            return;
-        }
-        if (state.resolvingCard.id === 'debug_block') {
-            addTimedEffect('debug_blockgain', 1, 3);
-            drawToLimit(1);
-            logT('special.debugBlockGain');
-            return;
-        }
-        const v = Math.floor((effect.value || 0) * getCardStateMultiplier(state.resolvingCard));
-        state.player.block += v; logT('cards.block', { v });
+        const mult = getCardStateMultiplier(state.resolvingCard);
+        let v = Math.floor((effect.value || 0) * mult);
+        v = applyIntentToValue(state.resolvingCard, v);
+        state.player.block = Math.min(state.player.maxHp, state.player.block + v);
+        logT('cards.block', { v });
     },
 
     applyStatDown(state, effect) {
-        if (state.resolvingCard.id === 'debug_weak') {
-            addTimedEffect('debug_statdown', 2, 2);
-            drawToLimit(1);
-            logT('debug.weak', { val: 2, turns: 2 });
-            return;
-        }
         const val = effect.value + getFrostTurns() * (effect.perFrost || 0);
         const ext = state.enemy.debuffs.find(d => d.type === 'stat_down');
         if (ext && val > ext.value) { ext.value = val; ext.turnsLeft = effect.turns; }
@@ -644,89 +635,105 @@ const EFFECT_HANDLERS = {
         logT('cards.applyStatDown', { val });
     },
 
+    applyFrost(state, effect) { applyFrost(effect.value); },
+    extendFrost(state, effect) { extendFrost(effect.value); },
+    removeFrost(state, effect) { state.enemy.debuffs = state.enemy.debuffs.filter(d => d.type !== 'frost'); },
+
+    tagQueueAttacks(state, effect) {
+        for (const c of state.queue) if (c.tags.includes('attack')) c.states.frostExtend = true;
+        logT('cards.tagQueue');
+    },
+
+    /* L 调试：攻击力改为 timed attackBonus */
+    debugPower(state, effect) {
+        addTimedEffect('attackBonus', effect.value || 1, effect.turns || 3);
+        logT('debug.power', { value: effect.value || 1 });
+    },
+    debugTimes(state, effect) { addTimedEffect('debug_times', effect.value, effect.turns); logT('debug.times', { value: effect.value }); },
+    debugPierce(state, effect) { addTimedEffect('debug_pierce', effect.value, effect.turns); logT('debug.pierce', { value: effect.value }); },
+    debugVuln(state, effect) { addTimedEffect('debug_vuln', effect.value, effect.turns); logT('debug.vuln'); },
+    debugWeak(state, effect) { addTimedEffect('debug_statdown', effect.value, effect.turns); logT('debug.weak', { val: effect.value, turns: effect.turns }); },
+    debugBlockGain(state, effect) { addTimedEffect('debug_blockgain', 1, effect.turns); logT('debug.blockGain'); },
+
+    debugCall(state, effect) {
+        let count = 0;
+        for (const c of state.queue) {
+            if (!c.tags.includes('special') && c.tags.includes('attack')) { c.hasAdminTag = true; count++; }
+        }
+        logT('debug.call', { count });
+    },
+
+    /* L 追击：三段结构 */
+    chaseThreeStage(state, effect) {
+        const attacks = state.attacksThisTurn || 0;
+        const debugs = state.debugCountThisTurn || 0;
+        const timesBonus = getDebugTimes(); // debug_times 每层使第1、2段连击 +1
+        const pierce = getDebugPierce();
+        let totalReal = 0;
+        // 第1段：2 × (攻击次数 + debug_times)
+        let stage1Base = 2;
+        let stage1Times = attacks + timesBonus;
+        for (let i = 0; i < stage1Times; i++) totalReal += dealDirectDamage(state, stage1Base, { pierce: i === 0 ? pierce : 0 });
+        // 第2段：4 × (调试次数 + debug_times)
+        let stage2Base = 4;
+        let stage2Times = debugs + timesBonus;
+        for (let i = 0; i < stage2Times; i++) totalReal += dealDirectDamage(state, stage2Base);
+        // 第3段：0 + 攻击力加成，固定单段，不吃 debug_times
+        const stage3Base = getAttackBonus();
+        if (stage3Base > 0) totalReal += dealDirectDamage(state, stage3Base);
+        logT('special.specialDamage_hit', { base: stage1Base + stage2Base + stage3Base, times: stage1Times + stage2Times + (stage3Base > 0 ? 1 : 0), totalReal });
+        onPlayerDealtHpDamage(state, totalReal);
+        const statDownVal = state.player.effects.filter(e => e.type === 'debug_statdown').reduce((s, e) => s + e.value, 0);
+        if (statDownVal > 0) {
+            const ext = state.enemy.debuffs.find(d => d.type === 'stat_down');
+            if (ext) { if (statDownVal > ext.value) { ext.value = statDownVal; ext.turnsLeft = 2; } }
+            else state.enemy.debuffs.push({ type: 'stat_down', value: statDownVal, turnsLeft: 2 });
+        }
+        if (getDebugVuln() > 0) state.enemy.debuffs.push({ type: 'vuln', value: getDebugVuln(), turnsLeft: 2 });
+    },
+
+    /* B：切换意图 */
+    switchIntent(state, effect) { switchIntent(false); },
+
+    /* B：吟诵切换 */
+    chantSwitch(state, effect) {
+        const sourceId = state.resolvingCard?.id || 'chant_switch';
+        addChant(sourceId, 1, { type: 'switchHalf' });
+        logT('chant.queued', { name: state.resolvingCard?.name || '' });
+    },
+
+    /* B：吟诵加意图 */
+    chantInvest(state, effect) {
+        const cur = state.player.intent;
+        setIntentCount(cur, getIntentCount(cur) - 1);
+        const sourceId = state.resolvingCard?.id || 'chant_invest';
+        addChant(sourceId, 1, { type: 'addIntent', value: 3 });
+        logT('chant.queued', { name: state.resolvingCard?.name || '' });
+    },
+
+    /* A 的吟诵（旧机制保留）：清空队列 */
+    chantClear(state, effect) {
+        const remaining = state.queue.slice(1); let atk = 0, buff = 0;
+        for (const c of remaining) {
+            if (c.tags.includes('attack')) atk++;
+            if (c.tags.includes('buff')) buff++;
+        }
+        state.queue = [state.queue[0]];
+        if (atk > 0) addTimedEffect('attackBonus', atk * 2, 2);
+        if (buff > 0) state.player.block += buff * 3;
+        state.pendingChant = true;
+        logT('special.chantClear', { atk, buff });
+    },
+
     snowball(state, effect) {
         for (const c of state.queue) { c.effects.forEach(e => { if (e.value) e.value++; if (e.flat) e.flat++; }); }
         logT('cards.snowball');
-    },
-    
-    buffSpecialAttack(state, effect) {
-        if (effect.perAttackDelta) state.specialAttackConfig.perAttack += effect.perAttackDelta;
-        if (effect.flatBonusDelta) state.specialAttackConfig.flatBonus += effect.flatBonusDelta;
-        logT('debug.buffUpdate');
     },
 
     insertCopyAtEnd(state, effect) {
         if (state.resolvingCard.queuePosition !== effect.requirePosition) return;
         const copy = makeCard(state.resolvingCard.id); copy.name += '·残响'; copy.tags.push('special');
-        state.queue.push(copy); copy.queuePosition = state.queue.length;
-        logT('cards.insertCopy');
-    },
-
-    applyFrost(state, effect) {
-        if (state.resolvingCard.states?.frostExtend && getFrostTurns() > 0) extendFrost(effect.value);
-        else applyFrost(effect.value);
-    },
-    extendFrost(state, effect) { extendFrost(effect.value); },
-    tagQueueAttacks(state, effect) {
-        for (const c of state.queue) if (c.tags.includes('attack')) c.states.frostExtend = true;
-        logT('cards.tagQueue');
-    },
-    removeFrost(state, effect) { state.enemy.debuffs = state.enemy.debuffs.filter(d => d.type !== 'frost'); },
-
-    lostHpDamage(state, effect) {
-        const mult = getCardStateMultiplier(state.resolvingCard), base = Math.floor((effect.flat || 0) * mult) + getAttackBonus();
-        const bonus = Math.floor((state.enemy.maxHp - state.enemy.hp) * (effect.lostHpPercent || 0)), dmg = base + bonus;
-        const absorbed = Math.min(state.enemy.block, dmg); state.enemy.block -= absorbed;
-        const real = Math.min(dmg - absorbed, getDamageCapRemaining()); state.enemy.hp = Math.max(0, state.enemy.hp - real);
-        state.enemy.damageTakenThisTurn += real; state.currentCardRealDamage += real;
-        logT('special.lostHpDamage', { dmg, base, bonus });
-        onPlayerDealtHpDamage(state, real);
-    },
-
-    chantClear(state, effect) {
-        const remaining = state.queue.slice(1); let atk = 0, buff = 0;
-        for (const c of remaining) { if (c.tags.includes('attack')) atk++; else if (c.tags.includes('buff')) buff++; }
-        state.queue = [state.queue[0]];
-        if (atk > 0) addTimedEffect('attackBonus', atk * 2, 2); if (buff > 0) state.player.block += buff * 3;
-        state.pendingChant = true;
-        logT('special.chantClear', { atk, buff });
-    },
-
-    async conditionalExchange(state, effect) {
-        const threshold = effect.threshold ?? 3, count = effect.count ?? 2, frost = getFrostTurns();
-        if (frost > threshold) {
-            for (let i = 0; i < count; i++) await new Promise(r => openDiscardModal(1, (cards) => { cards.forEach(c => { const idx = state.hand.indexOf(c); if (idx >= 0) state.hand.splice(idx, 1); c.states = {}; state.playedPile.push(c); }); render(); r(); }));
-            for (let i = 0; i < count; i++) await new Promise(r => openSearchModal((card) => { if (card) { const idx = state.drawPile.indexOf(card); if (idx >= 0) { state.drawPile.splice(idx, 1); state.hand.push(card); } } render(); r(); }));
-            logT('special.exchange_frost', { frost, threshold });
-        } else {
-            drawToLimit(count); render();
-            await new Promise(r => openDiscardModal(count, (cards) => { cards.forEach(c => { const idx = state.hand.indexOf(c); if (idx >= 0) state.hand.splice(idx, 1); c.states = {}; state.playedPile.push(c); }); render(); r(); }));
-            logT('special.exchange_normal', { count });
-        }
-    },
-
-    damagePerFrost(state, effect) {
-        const mult = getCardStateMultiplier(state.resolvingCard), base = Math.floor((effect.base || 0) * mult) + getAttackBonus(), frost = getFrostTurns(), frostAdd = frost * (effect.perFrost || 0), dmg = base + frostAdd;
-        const absorbed = Math.min(state.enemy.block, dmg); state.enemy.block -= absorbed;
-        const real = Math.min(dmg - absorbed, getDamageCapRemaining()); state.enemy.hp = Math.max(0, state.enemy.hp - real);
-        state.enemy.damageTakenThisTurn += real; state.currentCardRealDamage += real;
-        logT('special.damagePerFrost', { dmg, base, frostAdd });
-        onPlayerDealtHpDamage(state, real);
-    },
-
-    damageComboPerFrost(state, effect) {
-        const mult = getCardStateMultiplier(state.resolvingCard), base = Math.floor((effect.baseValue || 0) * mult) + getAttackBonus(), times = (effect.baseTimes || 0) + getFrostTurns() * (effect.perFrost || 0);
-        let totalReal = 0;
-        for (let r = 0; r < times; r++) { if (state.enemy.hp <= 0) break; const absorbed = Math.min(state.enemy.block, base); state.enemy.block -= absorbed; const real = Math.min(base - absorbed, getDamageCapRemaining()); state.enemy.hp = Math.max(0, state.enemy.hp - real); state.enemy.damageTakenThisTurn += real; totalReal += real; }
-        state.currentCardRealDamage += totalReal;
-        logT('special.damageComboPerFrost', { base, times, totalReal });
-        onPlayerDealtHpDamage(state, totalReal);
-    },
-
-    discardHandAndDraw(state, effect) {
-        if (state.resolvingCard.id !== 'debug_block' && state.resolvingCard.id !== 'debug_weak') {
-            drawToLimit(1); logT('debug.draw');
-        }
+        state.queue.push(copy); logT('cards.insertCopy');
     },
 
     activateTrait(state, effect) {
@@ -736,6 +743,9 @@ const EFFECT_HANDLERS = {
     }
 };
 
+/* ============================================================
+ * 敌人被动
+ * ============================================================ */
 const ENEMY_PASSIVE_HANDLERS = {
     fire_growth: { modifyAttackIntent(s, p, i) { i.value += s.enemy.attackGrowthStacks * (p.value || 0); }, onEnemyTurnEnd(s) { s.enemy.attackGrowthStacks += 1; } },
     counter_strike: { modifyAttackIntent(s, p, i) { i.value += Math.floor(s.enemy.lastPlayerDamageTaken * (p.ratio || 0)); }, onEnemyTurnEnd(s) { s.enemy.lastPlayerDamageTaken = s.enemy.damageTakenThisTurn; } },
@@ -754,6 +764,9 @@ const ENEMY_PASSIVE_HANDLERS = {
 function getActiveEnemyPassives() { const list = []; if (state.enemy.passive) list.push(state.enemy.passive); for (const t of state.enemy.traits) if (t.active && t.passive) list.push(t.passive); return list; }
 function runEnemyPassive(hook, ...args) { let res; for (const p of getActiveEnemyPassives()) { const h = ENEMY_PASSIVE_HANDLERS[p.type]; if (h && h[hook]) { const r = h[hook](state, p, ...args); if (r !== undefined) res = r; } } return res; }
 
+/* ============================================================
+ * 手牌布局与抽牌
+ * ============================================================ */
 const HAND_GAP = 8, HAND_MIN_STEP = 26;
 function layoutHand() {
     const handEl = document.getElementById('spire-hand'); if (!handEl) return;
@@ -775,6 +788,9 @@ function matchesGlossary(e, q) { if (!q) return true; return (e.term||'').toLowe
 function renderGlossary(query) { const body = document.getElementById('glossary-body'), q = (query || '').trim().toLowerCase(); const filtered = GLOSSARY_DATA.filter(e => matchesGlossary(e, q)); body.innerHTML = filtered.length === 0 ? '<div class="glossary-empty">没有匹配的词条</div>' : filtered.map(e => `<div class="glossary-entry"><div class="glossary-term">${e.term}</div><div class="glossary-def">${e.def}</div></div>`).join(''); }
 function showGlossary() { const input = document.getElementById('glossary-search-input'); input.value = ''; renderGlossary(''); document.getElementById('glossary-modal').classList.add('active'); setTimeout(() => input.focus(), 50); }
 
+/* ============================================================
+ * 角色选择
+ * ============================================================ */
 function showCharacterSelect() {
     state = null;
     document.getElementById('spire-select').classList.add('active');
@@ -791,7 +807,9 @@ function selectCharacter(key) {
     document.querySelectorAll('#char-wheel .spire-wheel-item').forEach(el => el.classList.toggle('selected', el.dataset.key === key));
     const c = CHARACTER_LIBRARY[key]; document.getElementById('char-name-display').textContent = c.name;
     const pEl = document.getElementById('char-passive-display'); if (c.passiveName) { pEl.textContent = `被动：${c.passiveName}`; pEl.style.display = 'inline-block'; } else { pEl.style.display = 'none'; }
-    document.getElementById('char-desc-display').textContent = c.description; document.getElementById('char-stat-display').textContent = `HP ${c.maxHp}`; updateStartButton();
+    document.getElementById('char-desc-display').textContent = c.description;
+    document.getElementById('char-intro-display').textContent = c.intro || '';
+    document.getElementById('char-stat-display').textContent = `HP ${c.maxHp}`; updateStartButton();
 }
 function selectEnemy(key) {
     selectedEnemyKey = key;
@@ -800,26 +818,36 @@ function selectEnemy(key) {
 }
 function updateStartButton() { const btn = document.getElementById('start-battle-btn'); if (!btn) return; if (selectedCharKey && selectedEnemyKey) { btn.style.opacity = '1'; btn.style.cursor = 'pointer'; btn.style.pointerEvents = 'auto'; } else { btn.style.opacity = '0.3'; btn.style.cursor = 'not-allowed'; btn.style.pointerEvents = 'none'; } }
 
+/* ============================================================
+ * 战斗开始
+ * ============================================================ */
 function startBattle(characterKey, enemyKey) {
     const c = CHARACTER_LIBRARY[characterKey], e = ENEMY_LIBRARY[enemyKey]; if (!c || !e) return;
     const p = c.passive || {};
     state = {
         character: c, characterKey: characterKey, enemyDef: e, enemyKey: enemyKey,
-        player: { hp: c.maxHp, maxHp: c.maxHp, block: 0, queueLimitPenalty: 0, effects: [] },
+        player: { hp: c.maxHp, maxHp: c.maxHp, block: 0, queueLimitPenalty: 0, effects: [], chants: [] },
         enemy: { hp: e.maxHp, maxHp: e.maxHp, block: 0, baseQueueLimit: e.queueLimit, queueLimit: e.queueLimit, nextQueueLimitPenalty: 0, nextDrawPenalty: 0, intentPool: e.intentPool, passive: e.passive, attackGrowthStacks: 0, lastPlayerDamageTaken: 0, damageTakenThisTurn: 0, queue: [], debuffs: [], traits: (e.traits || []).map(t => Object.assign({}, t, { active: false })) },
-        drawPile: [], hand: [], playedPile: [], queue: [],
+        drawPile: [], hand: [], playedPile: [], queue: [], queueSnapshot: [],
         baseQueueLimit: BASE_QUEUE_LIMIT + (p.queueLimitBonus || 0), queueLimit: BASE_QUEUE_LIMIT + (p.queueLimitBonus || 0), handLimit: BASE_HAND_LIMIT + (p.handLimitBonus || 0),
-        turn: 1, phase: 'building', currentCardRealDamage: 0, attacksThisTurn: 0, debugCountThisTurn: 0, passiveUsedThisTurn: false, snowballActive: false, specialPlayedThisTurn: 0,
-        specialAttackConfig: makeDefaultSpecialAttackConfig(), resolvingCard: null, resolvingCardUid: null, pendingChant: false, log: []
+        turn: 1, phase: 'building', currentCardRealDamage: 0, attacksThisTurn: 0, debugCountThisTurn: 0, specialPlayedThisTurn: 0,
+        resolvingCard: null, resolvingCardUid: null, pendingChant: false, log: [], saidOnce: {}
     };
+    initIntentSystem();
     const extra = runEnemyPassive('getExtraActions') || 0; if (extra > 0) { state.enemy.baseQueueLimit += extra; state.enemy.queueLimit += extra; }
     fillEnemyQueue(state.enemy.baseQueueLimit);
     state.drawPile = shuffle(c.deck.map(id => makeCard(id)));
     drawToLimit(BASE_DRAW_PER_TURN + (p.drawBonus || 0) - (p.drawPenalty || 0));
     if (p.type === 'matureHand') state.hand.forEach(card => card.states.newborn = true);
-    runInsertCardPassive('turnStart'); document.getElementById('spire-select').classList.remove('active'); render();
+    runInsertCardPassive('turnStart');
+    document.getElementById('spire-select').classList.remove('active');
+    say('battleStart');
+    render();
 }
 
+/* ============================================================
+ * 出牌
+ * ============================================================ */
 function playCardFromHand(index) {
     hideCardTooltip(); if (state.phase !== 'building' || state.queue.length >= state.queueLimit) return logT('battle.unknownEffect', {type: '无法打出'});
     const card = state.hand[index]; if (!card) return;
@@ -832,7 +860,7 @@ function playCardFromHand(index) {
 }
 function doPlayCard(index) {
     const sourceEl = document.querySelectorAll('#spire-hand .spire-card')[index]; const sourceRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
-    const card = state.hand.splice(index, 1)[0]; card.handIndex = index; state.queue.push(card); render();
+    const card = state.hand.splice(index, 1)[0]; state.queue.push(card); render();
     if (sourceRect) animateCardFly(sourceRect, card.uid);
 }
 function animateCardFly(sourceRect, uid) {
@@ -860,7 +888,7 @@ function handleChoice(optIndex) {
     if (card.isChoice) {
         card._wasChoice = true;
         if (opt.value === 'attack') { card.name = '攻击'; card.description = '造成 6 点伤害。'; card.effects = [{ type: 'damage', value: 6 }]; if (!card.tags.includes('attack')) card.tags.push('attack'); }
-        else { card.name = '防御'; card.description = '获得 5 点格挡。'; card.effects = [{ type: 'block', value: 5 }]; if (!card.tags.includes('buff')) card.tags.push('buff'); }
+        else { card.name = '防御'; card.description = '获得 5 点防护。'; card.effects = [{ type: 'block', value: 5 }]; if (!card.tags.includes('buff')) card.tags.push('buff'); }
         card.isChoice = false;
     } else if (card.id === 'ignite' && opt.value !== 'skip') {
         card._activateTraitId = opt.value; card.effects.push({ type: 'damage', value: 4 }); card.effects.push({ type: 'activateTrait' });
@@ -868,6 +896,9 @@ function handleChoice(optIndex) {
     const idx = choiceTargetIndex; choiceTargetIndex = -1; doPlayCard(idx);
 }
 
+/* ============================================================
+ * 结算
+ * ============================================================ */
 async function resolveQueueAsync() {
     while (state.queue.length > 0) {
         const card = state.queue[0]; state.resolvingCard = card; state.resolvingCardUid = card.uid;
@@ -876,14 +907,20 @@ async function resolveQueueAsync() {
         for (const effect of card.effects) { const h = EFFECT_HANDLERS[effect.type]; if (h) await h(state, effect); else logT('battle.unknownEffect', { type: effect.type }); }
         if (isAtk) {
             state.attacksThisTurn++;
-            if (state.character?.passive?.type === 'lifesteal') { const cost = Math.floor(state.player.hp * state.character.passive.costPercent), heal = state.currentCardRealDamage; state.player.hp = Math.max(0, state.player.hp - cost + heal); logT('battle.lifesteal', { cost, heal }); }
+            if (state.character?.passive?.type === 'lifesteal') {
+                const suppressed = state.player.effects.some(e => e.type === 'lifesteal_suppress');
+                const cost = Math.floor(state.player.hp * state.character.passive.costPercent);
+                const heal = state.currentCardRealDamage;
+                if (suppressed) { state.player.hp = Math.max(0, state.player.hp - cost); state.player.block = Math.min(state.player.maxHp, state.player.block + heal); logT('battle.lifestealSuppress', { cost, heal }); }
+                else { state.player.hp = Math.max(0, state.player.hp - cost + heal); logT('battle.lifesteal', { cost, heal }); }
+            }
             if (state.currentCardRealDamage > 0) runEnemyPassive('onPlayerAttackResolved', state.currentCardRealDamage);
         }
         if (isSpecialCard(card)) state.specialPlayedThisTurn++;
         state.queue.shift(); if (!isSpecialCard(card)) { card.states = {}; const bt = CARD_LIBRARY[card.id]?.tags; if (bt) card.tags = [...bt]; state.playedPile.push(card); }
         state.resolvingCard = null; state.resolvingCardUid = null; render(); await sleep(220);
-        if (state.player.hp <= 0) { state.phase = 'gameover'; logT('battle.playerDead'); return; }
-        if (state.enemy.hp <= 0) { state.phase = 'gameover'; logT('battle.enemyDead'); return; }
+        if (state.player.hp <= 0) { state.phase = 'gameover'; logT('battle.playerDead'); say('death'); return; }
+        if (state.enemy.hp <= 0) { state.phase = 'gameover'; logT('battle.enemyDead'); say('kill'); return; }
     }
     state.resolvingCard = null; state.resolvingCardUid = null;
 }
@@ -900,6 +937,7 @@ async function enemyActAllAsync() {
                 const pierce = runEnemyPassive('getPierceAmount', val) ?? 0; const blockable = val - pierce, absorbed = Math.min(state.player.block, blockable);
                 state.player.block -= absorbed; const real = pierce + (blockable - absorbed); state.player.hp = Math.max(0, state.player.hp - real);
                 logT('battle.enemyAttack', { real, absorbed }); if (real > 0) runEnemyPassive('onPlayerTakeRealDamage', real); render(); await sleep(500);
+                if (state.player.hp > 0 && state.player.hp / state.player.maxHp <= 0.3) say('lowHp');
             }
         } else if (intent.type === 'buff') {
             const val = Math.max(0, intent.value - blockDown); state.enemy.block = Math.min(state.enemy.maxHp, state.enemy.block + val);
@@ -917,11 +955,12 @@ async function enemyActAllAsync() {
 function startNewTurn() {
     state.turn++; const p = state.character?.passive;
     if (p?.type !== 'blockPersist') state.player.block = 0;
-    tickPlayerEffects(); tickEnemyDebuffs();
+    tickPlayerEffects(); tickEnemyDebuffs(); tickChants();
     state.queueLimit = Math.max(0, state.baseQueueLimit - (state.player.queueLimitPenalty || 0));
     state.player.queueLimitPenalty = 0; state.attacksThisTurn = 0; state.debugCountThisTurn = 0;
-    state.passiveUsedThisTurn = false; state.enemy.damageTakenThisTurn = 0; state.snowballActive = false; state.specialPlayedThisTurn = 0;
-    state.specialAttackConfig = makeDefaultSpecialAttackConfig();
+    state.enemy.damageTakenThisTurn = 0; state.specialPlayedThisTurn = 0;
+    // 意图每回合 +1（封顶 5）
+    if (p?.type === 'intent') setIntentCount(state.player.intent, getIntentCount(state.player.intent) + 1);
     if (p?.type === 'matureHand') for (const c of state.hand) if (c.states?.newborn) { delete c.states.newborn; c.states.mature = true; }
     let dc = BASE_DRAW_PER_TURN + (p?.drawBonus || 0) - (p?.drawPenalty || 0) - (state.enemy.nextDrawPenalty || 0); state.enemy.nextDrawPenalty = 0;
     drawToLimit(Math.max(0, dc));
@@ -946,6 +985,9 @@ async function resolveAndEndTurn() {
     await sleep(250); startNewTurn(); state.phase = 'building'; render();
 }
 
+/* ============================================================
+ * 渲染
+ * ============================================================ */
 function render() {
     if (!state) return;
     const el = document.getElementById('turn-num'); if (el) el.textContent = state.turn;
@@ -963,8 +1005,18 @@ function render() {
         const el = document.getElementById(id); if (!el) return; el.innerHTML = '';
         for (let i = 0; i < 4; i++) { const s = document.createElement('div'), f = arr[i]; if (f) { s.className = 'fx-slot ' + (f.cls || ''); s.title = f.title || ''; s.textContent = f.label.slice(0,2); } else s.className = 'fx-slot empty'; el.appendChild(s); }
     };
-    rFx('player-fx', state.player.effects.map(e => { if (e.type === 'attackBonus') return { label: `攻+${e.value}`, title: `攻击 +${e.value}`, cls: 'atk' }; if (e.type.startsWith('debug')) return { label: `调+${e.value}`, title: `调试增益：${e.type}`, cls: 'debug' }; return { label: '?', title: '' }; }));
-    rFx('enemy-fx', state.enemy.debuffs.map(d => { if (d.type === 'frost') return { label: `霜${d.turnsLeft}`, title: `霜冻：上限 -1`, cls: 'frost' }; if (d.type === 'stat_down') return { label: `弱${d.value}`, title: `属性降低`, cls: 'stat' }; return { label: '?', title: d.type }; }));
+    const playerFx = [];
+    // 意图
+    if (state.character?.passive?.type === 'intent') {
+        playerFx.push({ label: state.player.intent === 'attack' ? '攻' : '防', title: `${state.player.intent === 'attack' ? '攻击' : '防御'}意图 强度 ${getIntentCount(state.player.intent)}`, cls: 'intent' });
+    }
+    state.player.effects.forEach(e => {
+        if (e.type === 'attackBonus') playerFx.push({ label: `攻+${e.value}`, title: `攻击 +${e.value}`, cls: 'atk' });
+        else if (e.type.startsWith('debug')) playerFx.push({ label: `调+${e.value}`, title: `调试：${e.type}`, cls: 'debug' });
+    });
+    (state.player.chants || []).forEach(c => playerFx.push({ label: `吟${c.countdown}`, title: `吟诵：${c.payload?.type || ''}`, cls: 'debug' }));
+    rFx('player-fx', playerFx);
+    rFx('enemy-fx', state.enemy.debuffs.map(d => { if (d.type === 'frost') return { label: `霜${d.turnsLeft}`, title: `霜冻：行动上限 -1`, cls: 'frost' }; if (d.type === 'stat_down') return { label: `弱${d.value}`, title: `属性降低`, cls: 'stat' }; if (d.type === 'vuln') return { label: `伤+${d.value}`, title: `易伤`, cls: 'atk' }; return { label: '?', title: d.type }; }));
     const traitsEl = document.getElementById('enemy-traits'); if (traitsEl) traitsEl.innerHTML = state.enemy.traits.map(t => `<div class="trait-chip ${t.active ? 'active' : ''}" title="${t.description || ''}">${t.name}</div>`).join('');
     const hi = getActiveEnemyPassives().some(p => p.type === 'hide_intent'), { atkDown, blockDown } = getEnemyStatDown();
     const iBox = document.getElementById('enemy-intent'); if (iBox) { iBox.innerHTML = state.enemy.queue.length === 0 ? '<span class="intent-label">行动意图</span>' : state.enemy.queue.map(i => { if (i.type === 'attack') return `<span class="intent-chip">攻 ${hi?'?':Math.max(0,i.value-atkDown)}${i.times>1?'×'+i.times:''}</span>`; if (i.type === 'buff') return `<span class="intent-chip buff">盾 +${hi?'?':Math.max(0,i.value-blockDown)}</span>`; return `<span class="intent-chip">未知</span>`; }).join(''); }
@@ -977,7 +1029,7 @@ function render() {
             if (state.queue.length >= state.queueLimit || state.phase !== 'building') cardEl.classList.add('disabled');
             if (isSpecialCard(card)) cardEl.style.borderColor = '#e0a0a0';
             cardEl.innerHTML = `<div class="name">${card.name}</div>`;
-            if (card.states?.newborn) cardEl.innerHTML += `<div class="card-badge newborn">新</div>`; else if (card.states?.mature) cardEl.innerHTML += `<div class="card-badge mature">熟</div>`; else if (card.states?.frostExtend) cardEl.innerHTML += `<div class="card-badge tag">侵</div>`;
+            if (card.states?.newborn) cardEl.innerHTML += `<div class="card-badge newborn">新</div>`; else if (card.states?.mature) cardEl.innerHTML += `<div class="card-badge mature">熟</div>`; else if (card.states?.frostExtend) cardEl.innerHTML += `<div class="card-badge tag">降</div>`;
             if (card.tags?.includes('debug')) cardEl.innerHTML += `<div class="card-badge debug">调</div>`;
             if (!isTouchOnly) { cardEl.addEventListener('mouseenter', () => showCardTooltip(card, cardEl)); cardEl.addEventListener('mouseleave', hideCardTooltip); }
             cardEl.addEventListener('click', () => playCardFromHand(i)); hEl.appendChild(cardEl);
@@ -988,6 +1040,9 @@ function render() {
     const logEl = document.getElementById('mid-strip-log'); if (logEl) { logEl.innerHTML = state.log.slice(-60).map(l => `<div>${l}</div>`).join(''); logEl.scrollTop = logEl.scrollHeight; }
 }
 
+/* ============================================================
+ * 弹窗
+ * ============================================================ */
 let searchCallback = null, searchSelected = null, discardCallback = null, discardSelected = [];
 function openSearchModal(callback) {
     const grid = document.getElementById('search-grid'); if (!grid) { callback(null); return; } grid.innerHTML = ''; searchSelected = null;
@@ -1003,6 +1058,9 @@ function openDiscardModal(count, callback) {
     discardCallback = callback; document.getElementById('discard-modal').classList.add('active');
 }
 
+/* ============================================================
+ * 事件绑定
+ * ============================================================ */
 bindEvent('search-confirm', 'click', () => { document.getElementById('search-modal').classList.remove('active'); const cb = searchCallback, card = searchSelected; searchCallback = null; searchSelected = null; if (cb) cb(card); });
 bindEvent('discard-confirm', 'click', () => { document.getElementById('discard-modal').classList.remove('active'); const cb = discardCallback, cards = discardSelected.slice(); discardCallback = null; discardSelected = []; if (cb) cb(cards); });
 bindEvent('resolve-btn', 'click', resolveAndEndTurn);
@@ -1027,11 +1085,14 @@ bindEvent('stage-queue', 'click', (e) => {
     const card = state.queue.splice(idx, 1)[0];
     if (card._wasChoice) { card.name = '祈愿'; card.description = '打出时选择：攻击 6，或防御 5。'; card.effects = []; card.isChoice = true; card.tags = card.tags.filter(t => t !== 'attack' && t !== 'buff'); delete card._wasChoice; }
     if (card._activateTraitId) { card.effects = card.effects.filter(e => e.type !== 'activateTrait'); const l = card.effects.map(e => e.type).lastIndexOf('damage'); if (l >= 0) card.effects.splice(l, 1); delete card._activateTraitId; }
-    delete card.handIndex; state.hand.push(card); render();
+    state.hand.push(card); render();
 });
 bindEvent('start-battle-btn', 'click', () => { if (selectedCharKey && selectedEnemyKey) startBattle(selectedCharKey, selectedEnemyKey); });
 window.addEventListener('resize', () => { if (state) layoutHand(); });
 
+/* ============================================================
+ * 加载数据
+ * ============================================================ */
 Promise.all([
     fetch('/data/ruogelike-card.json').then(r => r.json()),
     fetch('/data/ruogelike-character.json').then(r => r.json()),
@@ -1039,15 +1100,13 @@ Promise.all([
     fetch('/data/ruogelike-glossary.json').then(r => r.json()).catch(() => []),
     fetch('/data/ruogelike-logs.json').then(r => r.json()).catch(() => ({}))
 ]).then(([c, ch, e, g, l]) => {
-    CARD_LIBRARY = c; CHARACTER_LIBRARY = ch; ENEMY_LIBRARY = e; GLOSSARY_DATA = g || []; 
+    CARD_LIBRARY = c; CHARACTER_LIBRARY = ch; ENEMY_LIBRARY = e; GLOSSARY_DATA = g || [];
     LOG = new Proxy(l || {}, {
         get(target, prop) {
             if (prop in target) {
                 const val = target[prop];
                 if (typeof val === 'object' && val !== null) {
-                    return new Proxy(val, {
-                        get(t, p) { return p in t ? t[p] : `<缺少文本: ${String(prop)}.${String(p)}>`; }
-                    });
+                    return new Proxy(val, { get(t, p) { return p in t ? t[p] : `<缺少文本: ${String(prop)}.${String(p)}>`; } });
                 }
                 return val;
             }

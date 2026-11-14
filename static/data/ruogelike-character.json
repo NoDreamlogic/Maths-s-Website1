@@ -1,22 +1,22 @@
 {
     "W": {
-        "id": "w", "name": "（未命名）", "passiveName": "回复脚本的运作",
+        "id": "w", "name": "原型机1号", "passiveName": "自我检修",
         "description": "使用攻击类卡牌后，损失20%当前生命值，并回复等同于100%造成体力伤害的生命值。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "lifesteal", "costPercent": 0.2 },
         "deck": ["strike", "strike", "strike", "strike_one", "strike_one", "defend", "defend", "defend", "defend", "strike_two", "strike_blood"]
     },
     "K": {
-        "id": "Wind", "name": "（未命名）", "passiveName": "循环脚本的运作",
+        "id": "Wind", "name": "原型机3号", "passiveName": "重复",
         "description": "使用带有连击的攻击牌时，连击次数 +1。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "extraDamageRepeat", "value": 1 },
         "deck": ["strike", "strike", "strike", "strike_one", "strike_one", "defend", "defend", "defend", "defend", "strike_two"]
     },
     "L": {
-        "id": "l", "name": "原型机·攻击", "passiveName": "攻击脚本的运作",
-        "description": "开始行动前，在行动序列末尾添加一张「追击」。追击伤害受本回合攻击次数和调试次数的影响。",
-        "maxHp": 80,
+        "id": "l", "name": "原型机·攻击", "passiveName": "攻击运作",
+        "description": "开始行动前，在行动序列末尾添加一张「追击」。",
+        "maxHp": 200,
         "passive": { "type": "appendSpecialAttack" },
         "deck": [
             "strike", "strike", "strike", "strike", "strike", "strike",
@@ -32,9 +32,9 @@
         ]
     },
     "Snowy": {
-        "id": "Snowy", "name": "雪玩偶", "passiveName": "渐淡希望",
+        "id": "Snowy", "name": "雪玩偶", "passiveName": "尚未温暖",
         "description": "造成伤害时，对目标施加 1 回合「霜冻」。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "applyFrostOnHpDamage", "value": 1 },
         "deck": [
             "strike", "strike", "strike", "strike", "strike", "strike",
@@ -49,16 +49,16 @@
         ]
     },
     "A": {
-        "id": "A", "name": "（未命名）", "passiveName": "梦之补完",
+        "id": "A", "name": "筑梦者", "passiveName": "入梦",
         "description": "行动前，若行动序列未达到最大长度，尽可能地填充「虚构」。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "insertCard", "card": "fill", "trigger": "beforeResolve", "count": "fillToLimit", "target": "queue" },
         "deck": ["strike", "strike", "strike", "strike_one", "strike_one", "defend", "defend", "defend", "defend", "strike_two", "snowball", "echo", "chant"]
     },
     "B": {
-        "id": "B", "name": "直觉派", "passiveName": "或许灵验",
-        "description": "回合开始时的抽牌数 -1，并获得 1 张「祈愿」。",
-        "maxHp": 80,
+        "id": "B", "name": "直觉派", "passiveName": "应变",
+        "description": "进入战斗时获得「攻击意图」，每回合开始时，若手牌中没有「应变」，生成一张「应变」。",
+        "maxHp": 200,
         "passive": { "type": "insertCard", "card": "choice", "trigger": "turnStart", "count": 1, "target": "hand", "drawPenalty": 1 },
         "deck": [
             "strike", "strike", "strike", "strike", "strike", "strike",
@@ -74,30 +74,30 @@
         ]
     },
     "TheDefencer": {
-        "id": "TheDefencer", "name": "自知的古盒", "passiveName": "文物保存措施",
+        "id": "TheDefencer", "name": "灵性之箱", "passiveName": "过度保护",
         "description": "回合结束时不失去格挡。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "blockPersist" },
         "deck": ["strike", "strike", "strike", "strike_one", "strike_one", "defend", "defend", "defend", "defend", "strike_two"]
     },
     "TheTime": {
         "id": "TheTime", "name": "（未命名）", "passiveName": "（未命名）",
         "description": "回合开始时，将手牌中的「新生」标签转化为「成熟」标签，然后赋予其他卡「新生」标签。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "matureHand", "newbornMultiplier": 0.5, "matureMultiplier": 2.0 },
         "deck": ["strike", "strike", "strike", "strike_one", "strike_one", "defend", "defend", "defend", "defend", "strike_two"]
     },
     "Adventure": {
         "id": "Adventure", "name": "炼金术士", "passiveName": "今天炼点什么？",
         "description": "回合开始时抽牌至上限。开始行动前弃置所有手牌。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "adventure", "attackBonusPerCard": 2, "blockPerCard": 3, "drawBonus": 4 },
         "deck": ["strike", "strike", "strike", "strike_one", "strike_one", "defend", "defend", "defend", "defend", "strike_two"]
     },
     "Fundament": {
         "id": "Fundament", "name": "守山人", "passiveName": "成为森林",
         "description": "抽牌数 +1，手牌上限 +2，行动序列最大长度 +1。",
-        "maxHp": 80,
+        "maxHp": 200,
         "passive": { "type": "resources", "drawBonus": 1, "handLimitBonus": 2, "queueLimitBonus": 1 },
         "deck": ["strike", "strike", "strike", "strike_one", "strike_one", "defend", "defend", "defend", "defend", "strike_two"]
     }
