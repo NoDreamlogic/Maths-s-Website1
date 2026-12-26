@@ -1,0 +1,39 @@
+{
+    "strike": { "id": "strike", "name": "攻击", "description": "造成 10 点伤害。", "tags": ["attack"], "effects": [{ "type": "damage", "value": 10 }] },
+    "defend": { "id": "defend", "name": "防御", "description": "获得 12 点防护。", "tags": ["buff"], "effects": [{ "type": "block", "value": 12 }] },
+    "strike_one": { "id": "strike_one", "name": "连击", "description": "造成 8 点伤害，1 连击。", "tags": ["attack", "combo"], "effects": [{ "type": "damage", "value": 8, "times": 1 }] },
+    "strike_two": { "id": "strike_two", "name": "二连击", "description": "造成 6 点伤害，2 连击。", "tags": ["attack", "combo"], "effects": [{ "type": "damage", "value": 6, "times": 2 }] },
+    "strike_blood": { "id": "strike_blood", "name": "反攻", "description": "造成 8 + 40% 已损体力值点伤害。", "tags": ["attack"], "effects": [{ "type": "lostHpDamage", "flat": 8, "lostHpPercent": 0.4 }] },
+
+    "debug_atk": { "id": "debug_atk", "name": "调试：攻击力", "description": "使自身获得「调试：攻击力+1」，持续 3 回合。", "tags": ["buff", "debug"], "effects": [{ "type": "debugPower", "value": 1, "turns": 3 }] },
+    "debug_times": { "id": "debug_times", "name": "调试：连击次数", "description": "使自身获得「调试：连击数+1」，持续 3 回合。", "tags": ["buff", "debug"], "effects": [{ "type": "debugTimes", "value": 1, "turns": 3 }] },
+    "debug_pierce": { "id": "debug_pierce", "name": "调试：穿透", "description": "使自身获得「调试：穿透+2」，持续 3 回合。", "tags": ["buff", "debug"], "effects": [{ "type": "debugPierce", "value": 2, "turns": 3 }] },
+    "debug_vuln": { "id": "debug_vuln", "name": "调试：状态施加", "description": "使自身获得「调试：赋予受伤增加1」，持续 3 回合。", "tags": ["buff", "debug"], "effects": [{ "type": "debugVuln", "value": 1, "turns": 3 }] },
+    "debug_weak": { "id": "debug_weak", "name": "调试：削弱", "description": "使自身获得「调试：赋予攻击力降低1」，持续 2 回合。", "tags": ["buff", "debug"], "effects": [{ "type": "debugWeak", "value": 2, "turns": 2 }] },
+    "debug_block": { "id": "debug_block", "name": "调试：防护转化", "description": "使自身获得「调试：防护汲取」，持续 3 回合。", "tags": ["buff", "debug"], "effects": [{ "type": "debugBlockGain", "turns": 3 }] },
+    "debug_compat": { "id": "debug_compat", "name": "调试：复用", "description": "将弃牌堆里的一张随机牌加入手牌。", "tags": ["buff", "debug"], "effects": [{ "type": "discardHandAndDraw" }] },
+    "debug_call": { "id": "debug_call", "name": "调试：兼容", "description": "赋予行动序列中剩余的攻击牌「管理权限」。", "tags": ["buff", "debug"], "effects": [{ "type": "debugCall" }] },
+
+    "ice_spike": { "id": "ice_spike", "name": "刺骨", "description": "造成 7 点伤害，本次攻击获得 4 点穿透。", "tags": ["attack"], "effects": [{ "type": "damageWithPierce", "value": 7, "pierce": 4 }] },
+    "cold_wind": { "id": "cold_wind", "name": "冷风", "description": "造成 5 点伤害，使目标获得 3 回合「霜冻」。", "tags": ["attack"], "effects": [{ "type": "damage", "value": 5 }, { "type": "applyFrost", "value": 3 }] },
+    "cold_wave": { "id": "cold_wave", "name": "寒潮", "description": "使目标带有的「霜冻」延长 2 回合。", "tags": ["buff"], "effects": [{ "type": "extendFrost", "value": 2 }] },
+    "invasion": { "id": "invasion", "name": "侵袭", "description": "赋予队列中攻击类卡片「降温」标签。", "tags": ["buff"], "effects": [{ "type": "tagQueueAttacks" }] },
+    "snow_melt": { "id": "snow_melt", "name": "直到雪融", "description": "交换 2。若敌方霜冻回合数 > 3，改为检索并弃置 2 张牌。", "tags": ["buff"], "effects": [{ "type": "conditionalExchange", "count": 2, "threshold": 3 }] },
+    "mental_freeze": { "id": "mental_freeze", "name": "唯感冰霜", "description": "赋予目标「攻击力降低」和「格挡获取降低」各 2 ，持续 2 回合。目标的「霜冻」每有2回合，赋予的数值+1. 。", "tags": ["buff"], "effects": [{ "type": "applyStatDown", "value": 1, "turns": 2, "perFrost": 1 }] },
+    "long_winter_night": { "id": "long_winter_night", "name": "冬夜漫长", "description": "造成 10 点伤害；目标每有 1 回合「霜冻」，伤害 +2。", "tags": ["attack"], "effects": [{ "type": "damagePerFrost", "base": 10, "perFrost": 2 }] },
+    "glacier_burst": { "id": "glacier_burst", "name": "冰川破裂", "description": "造成 6 点伤害，0 连击；目标每有 1 回合「霜冻」，此牌连击数 +1。造成伤害后，解除目标带有的「霜冻」。", "tags": ["attack"], "effects": [{ "type": "damageComboPerFrost", "baseValue": 6, "perFrost": 1, "baseTimes": 0 }, { "type": "removeFrost" }] },
+
+    "intent_strike": { "id": "intent_strike", "name": "应对攻击", "description": "造成 6 点伤害。「攻击意图」强度每有 1 级，造成的伤害+ 2 。", "tags": ["attack"], "effects": [{ "type": "damage", "value": 6 }] },
+    "intent_guard": { "id": "intent_guard", "name": "灵性防御法", "description": "获得 10 点防护，若「防御意图」强度≥3，改为获得 14 点。", "tags": ["buff"], "effects": [{ "type": "intentBlock", "value": 10, "bonus": 14 }] },
+    "intent_boost": { "id": "intent_boost", "name": "增效", "description": "使当前「意图」强度 +1。", "tags": ["buff"], "effects": [{ "type": "intentBoost", "value": 1 }] },
+    "intent_switch_chant": { "id": "intent_switch_chant", "name": "见机行事", "description": "吟诵 1 回合：转换意图，以此法转换时保留一半意图强度。", "tags": ["buff", "channel"], "effects": [{ "type": "chantSwitch" }] },
+    "intent_invest_chant": { "id": "intent_invest_chant", "name": "蓄力", "description": "失去 1 级当前意图强度。吟诵 1 回合：当前意图强度 +3。", "tags": ["buff", "channel"], "effects": [{ "type": "chantInvest", "value": 3 }] },
+    "intent_dual": { "id": "intent_dual", "name": "优势不博弈", "description": "造成 12 点伤害。处于「防御意图」时，此牌被视作增益牌。", "tags": ["attack"], "effects": [{ "type": "damage", "value": 12 }] },
+    "intent_control": { "id": "intent_control", "name": "有效控制", "description": "抉择：赋予目标「攻击/增益/减益」禁行 1 回合。若攻击意图强度 ≥3，延长 1 回合。", "tags": ["buff"], "effects": [{ "type": "intentControl" }] },
+    "intent_exchange": { "id": "intent_exchange", "name": "我的回合！", "description": "交换 2。以此法弃置的牌中每有一张不被当前意图增幅，获得 2 点防护。", "tags": ["buff"], "effects": [{ "type": "intentExchange", "count": 2 }] },
+
+    "snowball": { "id": "snowball", "name": "渐强", "description": "结算时，令行动序列中当时剩余的每张牌数值 +1。", "tags": ["buff"], "effects": [{ "type": "snowball" }] },
+    "echo": { "id": "echo", "name": "余音", "description": "造成 5 点伤害。若位于队列第 1 位，在末尾插入残响。", "tags": ["attack"], "effects": [{ "type": "damage", "value": 5 }, { "type": "insertCopyAtEnd", "requirePosition": 1 }] },
+    "chant": { "id": "chant", "name": "吟诵", "description": "移除队列中剩下的所有牌，每移除一张攻击牌获得 2 点攻击加成，增益牌获得 3 点防护。", "tags": ["buff"], "effects": [{ "type": "chantClear" }] },
+    "ignite": { "id": "ignite", "name": "引燃", "description": "造成 4 点伤害。若敌人有未激活的词条，可选择激活一条，并额外造成 4 点伤害。", "tags": ["attack"], "effects": [{ "type": "damage", "value": 4 }] }
+}

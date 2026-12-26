@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迷你游戏 · 断续的梦</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="game.css">
+<style>
+  @font-face { font-family: "Bree Serif"; src: url("/fonts/BreeSerif-Regular.woff2") format("woff2"); font-display: swap; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Bree Serif", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; color: #333; background: #fff; }
+</style>
+</head>
+<body>
+<div id="spire-page">
+<div id="main-menu">
+    <div class="menu-panel">
+        <h1>迷你游戏</h1>
+        <div class="menu-main-btn" id="menu-fight">格斗模式</div>
+        <div class="menu-main-btn" id="menu-roguelike" style="opacity:0.5; cursor:not-allowed;">肉鸽模式<span class="menu-sub">未完成</span></div>
+        <div class="menu-main-btn" id="menu-glossary">词条释义</div>
+        <a href="/tools/" class="menu-back-link">← 返回小工具</a>
+    </div>
+</div>
+
+<div id="spire-select">
+    <div class="spire-select-panel">
+        <div class="spire-col spire-col-info">
+            <h3 class="spire-col-title">我方</h3>
+            <div class="spire-name" id="char-name-display">—</div>
+            <div class="spire-passive-name" id="char-passive-display" style="display:none;">被动：—</div>
+            <div class="spire-desc" id="char-desc-display">请从右侧列表选择角色</div>
+            <div class="spire-intro" id="char-intro-display"></div>
+            <div class="spire-stat" id="char-stat-display"></div>
+        </div>
+        <div class="spire-col spire-col-wheel"><div class="spire-wheel" id="char-wheel"></div></div>
+        <div class="spire-col spire-col-action">
+            <div id="start-battle-btn" style="text-align:center; cursor:not-allowed; opacity:0.3; pointer-events:none;">开始战斗</div>
+            <div id="back-to-menu-btn" class="back-btn" style="text-align:center;">返回主页</div>
+        </div>
+        <div class="spire-col spire-col-wheel"><div class="spire-wheel" id="enemy-wheel"></div></div>
+        <div class="spire-col spire-col-info">
+            <h3 class="spire-col-title">敌方</h3>
+            <div class="spire-name" id="enemy-name-display">—</div>
+            <div class="spire-desc" id="enemy-desc-display">请从左侧列表选择敌人</div>
+            <div class="spire-stat" id="enemy-stat-display"></div>
+        </div>
+    </div>
+</div>
+
+<div id="top-bar">
+    <span class="turn">Turn <span id="turn-num">1</span></span>
+    <div class="menu-btn" id="log-btn">日志</div>
+    <div class="menu-btn" id="restart-btn">重开</div>
+</div>
+
+<div id="arena">
+    <!-- 左侧我方 -->
+    <div class="side-col player">
+        <div class="hp-row">
+            <div class="hp-bar"><div class="fill" id="player-hp-fill"></div><div class="text"><span id="player-hp">200</span> / <span id="player-maxhp">200</span></div></div>
+            <div class="block-indicator" id="player-block">0</div>
+        </div>
+        <div class="fx-row" id="player-fx" title="点击查看所有效果"></div>
+        <div class="portrait"><span id="player-portrait-name">我方</span></div>
+    </div>
+    <!-- 中间常时留空 -->
+    <div class="arena-center-space"></div>
+    <!-- 右侧敌方 -->
+    <div class="side-col enemy">
+        <!-- 日志面板，默认隐藏，点击顶部日志按钮展开 -->
+        <div id="log-panel" class="log-panel">
+            <div class="log-panel-header"><span>日志</span><div class="mid-strip-close" id="log-panel-close">✕</div></div>
+            <div class="log-panel-content" id="mid-strip-log"></div>
+        </div>
+        <div class="hp-row">
+            <div class="hp-bar"><div class="fill" id="enemy-hp-fill"></div><div class="text"><span id="enemy-hp">200</span> / <span id="enemy-maxhp">200</span></div></div>
+            <div class="block-indicator" id="enemy-block">0</div>
+        </div>
+        <div class="fx-row" id="enemy-fx" title="点击查看所有效果"></div>
+        <div class="enemy-mid">
+            <div class="enemy-portrait"><span id="enemy-portrait-name">敌方</span></div>
+            <div class="enemy-side">
+                <div class="trait-list" id="enemy-traits"></div>
+                <div class="intent-box" id="enemy-intent"><span class="intent-label">行动意图</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="bottom">
+    <div class="bottom-side">
+        <div class="label-box queue-label">行动序列</div>
+        <div class="label-box draw-label" id="draw-pile-btn">抽牌堆<br><span class="count" id="draw-count">0</span></div>
+    </div>
+    <div class="bottom-main">
+        <div id="resolve-btn">结算</div>
+        <div id="stage-queue"></div>
+        <div id="spire-hand"></div>
+    </div>
+</div>
+</div>
+
+<div id="card-tooltip"></div>
+<div id="choice-modal"><div class="choice-box"><h3 id="choice-title">抉择</h3><div id="choice-options"></div></div></div>
+<div id="pile-modal"><div class="pile-box-modal"><h3>抽牌堆</h3><div class="pile-grid" id="pile-modal-draw"></div><h3>弃牌堆</h3><div class="pile-grid" id="pile-modal-discard"></div></div></div>
+<div id="glossary-modal">
+    <div class="glossary-box">
+        <div class="glossary-header"><h3>词条释义</h3><div class="mid-strip-close" id="glossary-close">✕</div></div>
+        <div class="glossary-search"><input type="text" id="glossary-search-input" placeholder="搜索词条（支持拼音 / 首字母）" autocomplete="off"></div>
+        <div class="glossary-body" id="glossary-body"></div>
+    </div>
+</div>
+<div id="search-modal"><div class="search-box-modal"><h3>从抽牌堆中选择</h3><div class="search-grid" id="search-grid"></div><div style="text-align:right;"><div id="search-confirm" class="modal-btn">确认</div></div></div></div>
+<div id="discard-modal"><div class="search-box-modal"><h3>选择 <span id="discard-required">2</span> 张牌弃置</h3><div class="search-grid" id="discard-grid"></div><div style="text-align:right;"><div id="discard-confirm" class="modal-btn">确认</div></div></div></div>
+<script src="game.js"></script>
+</body>
+</html>

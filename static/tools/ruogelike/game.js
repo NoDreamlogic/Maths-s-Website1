@@ -1,250 +1,3 @@
----
-title: "迷你游戏"
----
-
-<style>
-    * { box-sizing: border-box; }
-    #spire-page { max-width: 1100px; margin: 0 auto; padding: 20px; font-family: inherit; }
-    #spire-page h1 { margin: 0 0 12px; font-size: 1.1em; color: #999; font-weight: 500; }
-    #top-bar { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 8px 0; border-bottom: 1px solid #eee; margin-bottom: 16px; font-size: 0.9em; color: #666; }
-    #top-bar .turn { font-weight: 600; color: #333; letter-spacing: 0.05em; }
-    #top-bar .menu-btn { padding: 4px 12px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #666; cursor: pointer; font-family: inherit; font-size: 0.9em; }
-    #top-bar .menu-btn:hover { background: #f5f5f5; }
-    #arena { display: flex; gap: 0; margin-bottom: 16px; min-height: 320px; }
-    .mid-strip { flex: 0 0 16px; align-self: stretch; background: #fafafa; border-left: 1px solid #eee; border-right: 1px solid #eee; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none; transition: flex-basis 0.25s ease, background 0.15s; overflow: hidden; }
-    .mid-strip:hover { background: #f0f0f0; }
-    .mid-strip.open { flex: 0 0 280px; cursor: default; background: #fff; align-items: stretch; }
-    .mid-strip-label { writing-mode: vertical-rl; font-size: 0.8em; color: #999; letter-spacing: 0.2em; text-align: center; }
-    .mid-strip.open .mid-strip-label { display: none; }
-    .mid-strip-content { display: none; flex-direction: column; width: 100%; height: 100%; }
-    .mid-strip.open .mid-strip-content { display: flex; }
-    .mid-strip-header { padding: 8px 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-size: 0.85em; color: #666; }
-    .mid-strip-close { cursor: pointer; color: #999; border: none; background: none; font-family: inherit; font-size: 1em; padding: 0 4px; }
-    .mid-strip-log { flex: 1; padding: 10px 12px; overflow-y: auto; font-size: 0.8em; color: #666; line-height: 1.6; }
-    .mid-strip-log .quote { display: block; margin: 4px 0; padding-left: 8px; border-left: 2px solid #e0c9a0; color: #8a6d3b; font-style: italic; font-size: 0.95em; }
-    .side-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-    .side-col.player { flex: 4; }
-    .side-col.enemy  { flex: 6; }
-    .hp-row { display: flex; align-items: center; gap: 8px; }
-    .hp-bar { flex: 1; height: 26px; background: #eee; border: 1px solid #ddd; border-radius: 5px; position: relative; overflow: hidden; }
-    .hp-bar .fill { position: absolute; top: 0; left: 0; bottom: 0; background: #7ec8e3; transition: width 0.3s; }
-    .side-col.enemy .hp-bar .fill { background: #6cc56c; }
-    .hp-bar .text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85em; font-weight: 600; color: #333; }
-    .block-indicator { flex: 0 0 46px; height: 26px; border-radius: 5px; border: 1px solid #1976d2; background: #e3f2fd; color: #1976d2; font-size: 0.9em; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-    .block-indicator::before { content: '🛡'; font-size: 0.8em; margin-right: 2px; }
-    .block-indicator.zero { opacity: 0.3; }
-    .fx-row { display: flex; gap: 4px; min-height: 22px; cursor: pointer; flex-wrap: wrap; }
-    .fx-slot { width: 22px; height: 22px; border: 1px solid #ddd; border-radius: 4px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.7em; color: #666; }
-    .fx-slot.empty { background: #fafafa; }
-    .fx-slot.frost { border-color: #6b8fbf; background: #eaf2fb; color: #3a5f8f; }
-    .fx-slot.stat  { border-color: #a06b8f; background: #fbeaf2; color: #8f3a5f; }
-    .fx-slot.atk   { border-color: #a04040; background: #fff0f0; color: #a04040; }
-    .fx-slot.debug { border-color: #7030a0; background: #f5f0fa; color: #7030a0; }
-    .fx-slot.intent { border-color: #c99; background: #fff5f5; color: #a33; }
-    .portrait { flex: 1; min-height: 180px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #bbb; font-size: 0.9em; }
-    .enemy-mid { display: flex; gap: 8px; flex: 1; min-height: 0; }
-    .enemy-portrait { flex: 1; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #bbb; font-size: 0.9em; }
-    .enemy-side { flex: 0 0 160px; display: flex; flex-direction: column; gap: 6px; }
-    .trait-list { display: flex; flex-direction: column; gap: 3px; font-size: 0.75em; }
-    .trait-chip { padding: 2px 6px; border-radius: 4px; border: 1px solid #ddd; background: #fafafa; color: #999; }
-    .trait-chip.active { border-color: #7030a0; background: #7030a0; color: #fff; }
-    .intent-box { flex: 1; min-height: 60px; border: 1px solid #ddd; border-radius: 8px; padding: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; font-size: 0.8em; }
-    .intent-box .intent-label { color: #bbb; font-size: 0.85em; }
-    .intent-chip { padding: 2px 6px; border-radius: 4px; border: 1px solid #e0a0a0; background: #fff8f8; color: #a04040; }
-    .intent-chip.buff { border-color: #a0c0e0; background: #f5faff; color: #2060a0; }
-    #bottom { display: flex; gap: 8px; min-height: 200px; border: 2px solid #ccc; border-radius: 10px; padding: 8px; }
-    .bottom-side { flex: 0 0 64px; display: flex; flex-direction: column; gap: 6px; }
-    .bottom-side .label-box { border: 1px solid #ddd; border-radius: 6px; background: #fafafa; color: #999; font-size: 0.7em; text-align: center; padding: 6px 4px; line-height: 1.4; }
-    .bottom-side .queue-label { flex: 1; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; }
-    .bottom-side .draw-label { cursor: pointer; user-select: none; }
-    .bottom-side .draw-label:hover { background: #f0f0f0; }
-    .bottom-side .draw-label .count { font-weight: 600; color: #666; }
-    .bottom-main { flex: 1; position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    #resolve-btn { position: absolute; top: 4px; right: 4px; padding: 6px 14px; border-radius: 6px; border: 1px solid #333; background: #333; color: #fff; cursor: pointer; font-family: inherit; font-size: 0.85em; z-index: 5; }
-    #resolve-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    #stage-queue { min-height: 56px; padding: 8px 100px 8px 8px; border: 1px dashed #ccc; border-radius: 8px; background: #fafafa; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px; }
-    #stage-queue:empty::before { content: '（空）'; color: #ccc; font-size: 0.85em; }
-    .queue-slot { padding: 6px 12px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #333; font-size: 0.85em; cursor: pointer; transition: all 0.25s ease; }
-    .queue-slot.special { border-color: #c99; background: #fff5f5; color: #a33; }
-    .queue-slot.resolving { background: #fff8e1; border-color: #f0b400; transform: scale(1.15); box-shadow: 0 0 14px rgba(240,180,0,0.55); color: #a06800; }
-    .queue-slot.special.resolving { background: #ffe0e0; border-color: #e05050; box-shadow: 0 0 14px rgba(224,80,80,0.55); color: #a02020; }
-    #spire-hand { flex: 1; min-height: 120px; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0; padding: 8px; }
-    .spire-card { position: relative; flex: 0 0 auto; width: 90px; height: 110px; padding: 12px 8px; background: #fff; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-size: 0.85em; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; user-select: none; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    .spire-card:hover { border-color: #999; transform: translateY(-8px); z-index: 10; box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
-    .spire-card.disabled { opacity: 0.4; cursor: not-allowed; }
-    .spire-card.disabled:hover { transform: none; border-color: #ddd; box-shadow: none; z-index: auto; }
-    .spire-card .name { font-weight: 600; color: #222; line-height: 1.25; word-break: break-all; }
-    .card-badge { position: absolute; top: -6px; left: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; font-size: 0.7em; font-weight: 600; color: #fff; display: flex; align-items: center; justify-content: center; }
-    .card-badge.newborn { background: #6b8fbf; }
-    .card-badge.mature { background: #d4a017; }
-    .card-badge.tag { background: #3a8f6b; }
-    .card-badge.debug { background: #7030a0; }
-    #card-tooltip { position: fixed; background: #333; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 0.85em; max-width: 220px; line-height: 1.5; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 10000; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
-    #card-tooltip.active { opacity: 1; }
-    #card-tooltip .tip-name { font-weight: 600; margin-bottom: 4px; }
-    #card-tooltip .tip-desc { color: #ddd; }
-    #choice-modal, #pile-modal, #search-modal, #discard-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; align-items: center; justify-content: center; }
-    #choice-modal.active, #pile-modal.active, #search-modal.active, #discard-modal.active { display: flex; }
-    .choice-box, .pile-box-modal, .search-box-modal { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); max-width: 90vw; max-height: 80vh; overflow-y: auto; }
-    .choice-box { text-align: center; }
-    .choice-box h3 { margin: 0 0 16px; font-size: 1em; color: #333; }
-    .choice-box button { display: block; width: 100%; padding: 10px 24px; margin: 6px 0; border-radius: 8px; border: 1px solid #333; background: #333; color: #fff; cursor: pointer; font-family: inherit; font-size: 0.95em; }
-    .choice-box button.defend { background: #1976d2; border-color: #1976d2; }
-    .choice-box button.skip { background: #fff; color: #666; border-color: #ddd; }
-    .pile-box-modal h3, .search-box-modal h3 { margin: 0 0 12px; font-size: 0.95em; color: #666; }
-    .pile-grid, .search-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .pile-item, .search-item { padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; font-size: 0.85em; color: #555; }
-    .pile-item.special { border-color: #c99; background: #fff5f5; color: #a33; }
-    .search-item { cursor: pointer; user-select: none; }
-    .search-item:hover { background: #f0f0f0; border-color: #999; }
-    .search-item.selected { background: #333; color: #fff; border-color: #333; }
-    .modal-btn { padding: 6px 16px; border-radius: 6px; border: 1px solid #333; background: #333; color: #fff; cursor: pointer; font-family: inherit; font-size: 0.85em; display: inline-block; }
-    #main-menu { display: flex; position: fixed; inset: 0; background: #fafafa; z-index: 95; align-items: center; justify-content: center; }
-    #main-menu.hidden { display: none; }
-    .menu-panel { text-align: center; padding: 40px; }
-    .menu-panel h1 { margin: 0 0 40px; font-size: 2em; color: #333; letter-spacing: 0.1em; font-weight: 500; }
-    .menu-main-btn { display: block; width: 280px; padding: 16px 24px; margin: 12px auto; border-radius: 10px; border: 1px solid #333; background: #333; color: #fff; cursor: pointer; font-family: inherit; font-size: 1em; letter-spacing: 0.05em; transition: opacity 0.15s; position: relative; }
-    .menu-main-btn:hover:not(:disabled) { opacity: 0.85; }
-    .menu-main-btn:disabled { background: #ddd; border-color: #ddd; color: #999; cursor: not-allowed; }
-    .menu-main-btn .menu-sub { display: block; font-size: 0.7em; font-weight: 400; opacity: 0.7; margin-top: 4px; letter-spacing: 0; }
-    .back-btn { margin-top: 12px; padding: 8px 20px; border-radius: 6px; border: 1px solid #ddd; background: none; color: #999; cursor: pointer; font-family: inherit; font-size: 0.85em; width: 100%; }
-    .back-btn:hover { background: #f5f5f5; }
-    #glossary-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 400; align-items: center; justify-content: center; }
-    #glossary-modal.active { display: flex; }
-    .glossary-box { background: #fff; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); width: 90%; max-width: 560px; max-height: 80vh; display: flex; flex-direction: column; }
-    .glossary-header { padding: 16px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
-    .glossary-header h3 { margin: 0; font-size: 1em; color: #333; }
-    .glossary-search { padding: 12px 20px; border-bottom: 1px solid #eee; }
-    .glossary-search input { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9em; color: #333; outline: none; }
-    .glossary-search input:focus { border-color: #999; }
-    .glossary-empty { padding: 20px; text-align: center; color: #bbb; font-size: 0.85em; }
-    .glossary-body { padding: 16px 20px; overflow-y: auto; font-size: 0.9em; color: #555; line-height: 1.7; }
-    .glossary-body .glossary-entry { padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
-    .glossary-body .glossary-entry:last-child { border-bottom: none; }
-    .glossary-body .glossary-term { font-weight: 600; color: #222; margin-bottom: 4px; }
-    .glossary-body .glossary-def { color: #666; }
-    #spire-select { display: none; position: fixed; inset: 0; background: #fafafa; z-index: 100; padding: 30px 20px; align-items: center; justify-content: center; }
-    #spire-select.active { display: flex; }
-    .spire-select-panel { display: flex; width: 100%; max-width: 1100px; height: 80vh; max-height: 600px; gap: 12px; }
-    .spire-col { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; min-height: 0; }
-    .spire-col-info { flex: 1.4; }
-    .spire-col-wheel { flex: 1; padding: 8px; }
-    .spire-col-action { flex: 0.8; align-items: center; justify-content: center; padding: 12px; }
-    .spire-col-title { margin: 0 0 12px; font-size: 0.85em; color: #999; letter-spacing: 0.1em; font-weight: 500; }
-    .spire-name { font-size: 1.3em; font-weight: 600; color: #222; margin-bottom: 8px; }
-    .spire-passive-name { font-size: 0.85em; font-weight: 600; color: #7030a0; background: #f5f0fa; border: 1px solid #d0b0e0; display: inline-block; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
-    .spire-desc { font-size: 0.9em; color: #555; line-height: 1.6; flex: 1; }
-    .spire-intro { font-size: 0.85em; color: #888; font-style: italic; margin-top: 8px; line-height: 1.5; min-height: 1.2em; }
-    .spire-stat { font-size: 0.85em; color: #999; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee; }
-    .spire-wheel { flex: 1; overflow-y: auto; min-height: 0; scrollbar-width: thin; }
-    .spire-wheel-item { padding: 10px 14px; margin: 4px 0; border-radius: 6px; cursor: pointer; color: #333; user-select: none; font-size: 0.95em; }
-    .spire-wheel-item:hover { background: #f0f0f0; }
-    .spire-wheel-item.selected { background: #333; color: #fff; font-weight: 600; }
-    #start-battle-btn { padding: 14px 20px; border-radius: 8px; border: 1px solid #333; background: #333; color: #fff; cursor: pointer; font-family: inherit; font-size: 1em; width: 100%; }
-    #start-battle-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-    @media (max-width: 820px) { .spire-select-panel { flex-direction: column; height: auto; max-height: 90vh; overflow-y: auto; } .spire-col { flex: none; } .spire-col-wheel { height: 180px; } }
-</style>
-
-<div id="spire-page">
-<div id="main-menu">
-    <div class="menu-panel">
-        <h1>迷你游戏</h1>
-        <div class="menu-main-btn" id="menu-fight">格斗模式</div>
-        <div class="menu-main-btn" id="menu-roguelike" style="opacity:0.5; cursor:not-allowed;">肉鸽模式<span class="menu-sub">未完成</span></div>
-        <div class="menu-main-btn" id="menu-glossary">词条释义</div>
-    </div>
-</div>
-
-<div id="spire-select">
-    <div class="spire-select-panel">
-        <div class="spire-col spire-col-info">
-            <h3 class="spire-col-title">我方</h3>
-            <div class="spire-name" id="char-name-display">—</div>
-            <div class="spire-passive-name" id="char-passive-display" style="display:none;">被动：—</div>
-            <div class="spire-desc" id="char-desc-display">请从右侧列表选择角色</div>
-            <div class="spire-intro" id="char-intro-display"></div>
-            <div class="spire-stat" id="char-stat-display"></div>
-        </div>
-        <div class="spire-col spire-col-wheel"><div class="spire-wheel" id="char-wheel"></div></div>
-        <div class="spire-col spire-col-action">
-            <div id="start-battle-btn" style="text-align:center; cursor:not-allowed; opacity:0.3; pointer-events:none;">开始战斗</div>
-            <div id="back-to-menu-btn" class="back-btn" style="text-align:center;">返回主页</div>
-        </div>
-        <div class="spire-col spire-col-wheel"><div class="spire-wheel" id="enemy-wheel"></div></div>
-        <div class="spire-col spire-col-info">
-            <h3 class="spire-col-title">敌方</h3>
-            <div class="spire-name" id="enemy-name-display">—</div>
-            <div class="spire-desc" id="enemy-desc-display">请从左侧列表选择敌人</div>
-            <div class="spire-stat" id="enemy-stat-display"></div>
-        </div>
-    </div>
-</div>
-
-<div id="top-bar">
-    <span class="turn">Turn <span id="turn-num">1</span></span>
-    <div class="menu-btn" id="log-btn">日志</div>
-    <div class="menu-btn" id="restart-btn">重开</div>
-</div>
-
-<div id="arena">
-    <div class="side-col player">
-        <div class="hp-row">
-            <div class="hp-bar"><div class="fill" id="player-hp-fill"></div><div class="text"><span id="player-hp">200</span> / <span id="player-maxhp">200</span></div></div>
-            <div class="block-indicator" id="player-block">0</div>
-        </div>
-        <div class="fx-row" id="player-fx" title="点击查看所有效果"></div>
-        <div class="portrait"><span id="player-portrait-name">我方</span></div>
-    </div>
-    <div id="mid-strip" class="mid-strip">
-        <div class="mid-strip-label">日<br>志</div>
-        <div class="mid-strip-content">
-            <div class="mid-strip-header"><span>日志</span><div class="mid-strip-close" id="mid-strip-close">✕</div></div>
-            <div class="mid-strip-log" id="mid-strip-log"></div>
-        </div>
-    </div>
-    <div class="side-col enemy">
-        <div class="hp-row">
-            <div class="hp-bar"><div class="fill" id="enemy-hp-fill"></div><div class="text"><span id="enemy-hp">200</span> / <span id="enemy-maxhp">200</span></div></div>
-            <div class="block-indicator" id="enemy-block">0</div>
-        </div>
-        <div class="fx-row" id="enemy-fx" title="点击查看所有效果"></div>
-        <div class="enemy-mid">
-            <div class="enemy-portrait"><span id="enemy-portrait-name">敌方</span></div>
-            <div class="enemy-side">
-                <div class="trait-list" id="enemy-traits"></div>
-                <div class="intent-box" id="enemy-intent"><span class="intent-label">行动意图</span></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="bottom">
-    <div class="bottom-side">
-        <div class="label-box queue-label">行动序列</div>
-        <div class="label-box draw-label" id="draw-pile-btn">抽牌堆<br><span class="count" id="draw-count">0</span></div>
-    </div>
-    <div class="bottom-main">
-        <div id="resolve-btn">结算</div>
-        <div id="stage-queue"></div>
-        <div id="spire-hand"></div>
-    </div>
-</div>
-</div>
-
-<div id="card-tooltip"></div>
-<div id="choice-modal"><div class="choice-box"><h3 id="choice-title">抉择</h3><div id="choice-options"></div></div></div>
-<div id="pile-modal"><div class="pile-box-modal"><h3>抽牌堆</h3><div class="pile-grid" id="pile-modal-draw"></div><h3>弃牌堆</h3><div class="pile-grid" id="pile-modal-discard"></div></div></div>
-<div id="glossary-modal">
-    <div class="glossary-box">
-        <div class="glossary-header"><h3>词条释义</h3><div class="mid-strip-close" id="glossary-close">✕</div></div>
-        <div class="glossary-search"><input type="text" id="glossary-search-input" placeholder="搜索词条（支持拼音 / 首字母）" autocomplete="off"></div>
-        <div class="glossary-body" id="glossary-body"></div>
-    </div>
-</div>
-<div id="search-modal"><div class="search-box-modal"><h3>从抽牌堆中选择</h3><div class="search-grid" id="search-grid"></div><div style="text-align:right;"><div id="search-confirm" class="modal-btn">确认</div></div></div></div>
-<div id="discard-modal"><div class="search-box-modal"><h3>选择 <span id="discard-required">2</span> 张牌弃置</h3><div class="search-grid" id="discard-grid"></div><div style="text-align:right;"><div id="discard-confirm" class="modal-btn">确认</div></div></div></div>
-
-<script>
 /* ============================================================
  * 全局状态与常量
  * 说明：显示层术语统一为「防护」，内部变量仍用 block。
@@ -576,6 +329,41 @@ const EFFECT_HANDLERS = {
         onPlayerDealtHpDamage(state, totalReal);
     },
 
+    intentBlock(state, effect) {
+        let v = effect.value;
+        if (getIntentCount('defend') >= 3) v = effect.bonus;
+        v = applyIntentToValue(state.resolvingCard, v);
+        state.player.block = Math.min(state.player.maxHp, state.player.block + v);
+        logT('cards.block', { v });
+    },
+    intentBoost(state, effect) {
+        const cur = state.player.intent;
+        setIntentCount(cur, getIntentCount(cur) + effect.value);
+        logT('intent.boost', { value: effect.value });
+    },
+    intentControl(state, effect) {
+        // 简化处理：随机禁行一种牌 1-2 回合
+        const type = ['攻击', '增益', '减益'][Math.floor(Math.random() * 3)];
+        let turns = getIntentCount('attack') >= 3 ? 2 : 1;
+        state.enemy.debuffs.push({ type: `forbid_${type}`, turnsLeft: turns });
+        logT('intent.control', { type, turns });
+    },
+    intentExchange(state, effect) {
+        // 简化版交换：直接抽 2 弃 2，这里为了不打断流程，简单用同步逻辑实现
+        // 正常应该弹窗，类似 conditionalExchange 的 else 分支
+        logT('cards.exchange_normal', { count: effect.count || 2 });
+        drawToLimit(effect.count || 2);
+        // 简化的随机弃牌
+        for(let i=0; i<(effect.count||2) && state.hand.length>0; i++){
+            const idx = Math.floor(Math.random() * state.hand.length);
+            const card = state.hand.splice(idx, 1)[0];
+            card.states = {};
+            state.playedPile.push(card);
+            state.player.block = Math.min(state.player.maxHp, state.player.block + 2);
+        }
+        render();
+    },
+
     damageWithPierce(state, effect) {
         const mult = getCardStateMultiplier(state.resolvingCard);
         let total = Math.floor((effect.value || 0) * mult);
@@ -856,6 +644,14 @@ function playCardFromHand(index) {
         const opts = state.enemy.traits.filter(t => !t.active).map(t => ({ label: `激活「${t.name}」`, value: t.id }));
         opts.push({ label: '跳过', value: 'skip', className: 'skip' }); return showChoiceModal(index, opts, '激活敌方词条');
     }
+    if (card.id === 'intent_control') {
+        const opts = [
+            { label: '禁行：攻击', value: 'atk' },
+            { label: '禁行：增益', value: 'buff' },
+            { label: '禁行：减益', value: 'debuff' }
+        ];
+        return showChoiceModal(index, opts, '抉择禁行类型');
+    }
     doPlayCard(index);
 }
 function doPlayCard(index) {
@@ -892,6 +688,10 @@ function handleChoice(optIndex) {
         card.isChoice = false;
     } else if (card.id === 'ignite' && opt.value !== 'skip') {
         card._activateTraitId = opt.value; card.effects.push({ type: 'damage', value: 4 }); card.effects.push({ type: 'activateTrait' });
+    }
+    else if (card.id === 'intent_control') {
+        // === 新增：记录选择的禁行类型 ===
+        card._controlType = opt.value;
     }
     const idx = choiceTargetIndex; choiceTargetIndex = -1; doPlayCard(idx);
 }
@@ -1065,8 +865,8 @@ bindEvent('search-confirm', 'click', () => { document.getElementById('search-mod
 bindEvent('discard-confirm', 'click', () => { document.getElementById('discard-modal').classList.remove('active'); const cb = discardCallback, cards = discardSelected.slice(); discardCallback = null; discardSelected = []; if (cb) cb(cards); });
 bindEvent('resolve-btn', 'click', resolveAndEndTurn);
 bindEvent('restart-btn', 'click', () => { if (state?.phase !== 'resolving') { document.getElementById('mid-strip-log').innerHTML = ''; showCharacterSelect(); } });
-bindEvent('log-btn', 'click', () => document.getElementById('mid-strip').classList.toggle('open'));
-bindEvent('mid-strip-close', 'click', (e) => { e.stopPropagation(); document.getElementById('mid-strip').classList.remove('open'); });
+bindEvent('log-btn', 'click', () => document.getElementById('log-panel').classList.toggle('open'));
+bindEvent('log-panel-close', 'click', (e) => { e.stopPropagation(); document.getElementById('log-panel').classList.remove('open'); });
 bindEvent('menu-fight', 'click', () => { document.getElementById('main-menu').classList.add('hidden'); showCharacterSelect(); });
 bindEvent('back-to-menu-btn', 'click', showMainMenu);
 bindEvent('menu-glossary', 'click', showGlossary);
@@ -1094,11 +894,11 @@ window.addEventListener('resize', () => { if (state) layoutHand(); });
  * 加载数据
  * ============================================================ */
 Promise.all([
-    fetch('/data/ruogelike-card.json').then(r => r.json()),
-    fetch('/data/ruogelike-character.json').then(r => r.json()),
-    fetch('/data/ruogelike-enemy.json').then(r => r.json()),
-    fetch('/data/ruogelike-glossary.json').then(r => r.json()).catch(() => []),
-    fetch('/data/ruogelike-logs.json').then(r => r.json()).catch(() => ({}))
+    fetch('data/ruogelike-card.json').then(r => r.json()),
+    fetch('data/ruogelike-character.json').then(r => r.json()),
+    fetch('data/ruogelike-enemy.json').then(r => r.json()),
+    fetch('data/ruogelike-glossary.json').then(r => r.json()).catch(() => []),
+    fetch('data/ruogelike-logs.json').then(r => r.json()).catch(() => ({}))
 ]).then(([c, ch, e, g, l]) => {
     CARD_LIBRARY = c; CHARACTER_LIBRARY = ch; ENEMY_LIBRARY = e; GLOSSARY_DATA = g || [];
     LOG = new Proxy(l || {}, {
@@ -1117,4 +917,3 @@ Promise.all([
 }).catch(err => {
     console.error(err); document.body.innerHTML = '<div style="padding:20px;">加载失败，请检查 JSON。</div>';
 });
-</script>
