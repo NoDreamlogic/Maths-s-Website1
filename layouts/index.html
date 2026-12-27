@@ -113,10 +113,209 @@
                 padding: 0 20px;
             }
             #guestbook-section {
-                background: rgb(224,224,224);
-                padding: 20px;
-                border-radius: 30px;
-                margin-bottom: 30px;
+                margin: 40px 0;
+                padding: 28px 32px;
+                background: var(--card-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 12px;
+            }
+            .gb-head {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 10px;
+            }
+            .gb-head h2 {
+                margin: 0;
+                font-size: 1.1em;
+                letter-spacing: 0.05em;
+                color: var(--text-primary);
+            }
+            .gb-all-btn {
+                background: none;
+                border: none;
+                padding: 0 0 2px;
+                font: inherit;
+                font-size: 0.86em;
+                color: var(--text-secondary);
+                border-bottom: 1px solid var(--link-border);
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .gb-all-btn:hover { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+            #gb-latest { display: flex; flex-direction: column; }
+            .gb-msg {
+                display: block;
+                width: 100%;
+                padding: 12px 4px;
+                border: none;
+                border-top: 1px dashed var(--card-border);
+                background: none;
+                font: inherit;
+                text-align: left;
+                color: var(--text-primary);
+                cursor: pointer;
+            }
+            .gb-msg:first-child { border-top: none; }
+            .gb-msg:hover .gb-msg-text { color: var(--text-primary); }
+            .gb-msg-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+            .gb-msg-name { font-weight: 600; color: var(--text-primary); }
+            .gb-msg-time { font-size: 0.76em; color: var(--text-tertiary); }
+            .gb-msg-text {
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+                font-size: 0.94em;
+                line-height: 1.7;
+                color: var(--text-secondary);
+                white-space: pre-wrap;
+                word-break: break-word;
+            }
+            .gb-empty {
+                padding: 10px 0 12px;
+                font-size: 0.9em;
+                color: var(--text-tertiary);
+            }
+            #gb-form {
+                margin-top: 14px;
+                padding-top: 16px;
+                border-top: 1px solid var(--card-border);
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .gb-row { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+            .gb-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+            .gb-field-name { flex: 0 0 170px; }
+            .gb-field-text { flex: 1 1 260px; }
+            .gb-field label { font-size: 0.78em; color: var(--text-tertiary); letter-spacing: 0.04em; }
+            .gb-field input,
+            .gb-field textarea {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 8px 10px;
+                font: inherit;
+                font-size: 0.92em;
+                color: var(--text-primary);
+                background: var(--panel-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 8px;
+            }
+            .gb-field textarea { resize: vertical; min-height: 46px; line-height: 1.6; }
+            .gb-field input:focus,
+            .gb-field textarea:focus {
+                outline: 2px solid rgba(47, 124, 246, 0.22);
+                border-color: #2f7cf6;
+            }
+            .gb-after { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+            .gb-status { font-size: 0.82em; color: var(--text-tertiary); min-height: 1.4em; }
+            .gb-status.ok { color: #2e8b57; }
+            .gb-status.err { color: #c0504d; }
+            #gb-submit {
+                padding: 8px 22px;
+                border: 1px solid var(--text-primary);
+                border-radius: 8px;
+                background: var(--text-primary);
+                color: var(--panel-bg);
+                font: inherit;
+                font-size: 0.9em;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            #gb-submit:hover { opacity: 0.85; }
+            #gb-submit:disabled { opacity: 0.45; cursor: default; }
+            #gb-modal {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.7);
+                z-index: 100;
+                align-items: center;
+                justify-content: center;
+            }
+            #gb-modal.active { display: flex; }
+            #gb-panel {
+                background: var(--panel-bg);
+                color: var(--panel-text);
+                border-radius: 16px;
+                padding: 22px 24px;
+                width: min(760px, 92vw);
+                max-height: 82vh;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            }
+            .gb-panel-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .gb-panel-head h3 { margin: 0; font-size: 1.05em; color: var(--text-primary); }
+            #gb-close {
+                background: none;
+                border: 1px solid var(--card-border);
+                border-radius: 6px;
+                padding: 4px 12px;
+                font: inherit;
+                font-size: 0.82em;
+                color: var(--text-tertiary);
+                cursor: pointer;
+            }
+            #gb-close:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+            .gb-panel-body { display: flex; gap: 16px; min-height: 0; flex: 1; }
+            #gb-names {
+                flex: 0 0 180px;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                overflow-y: auto;
+                padding-right: 4px;
+                border-right: 1px solid var(--card-border);
+            }
+            .gb-name-btn {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+                padding: 7px 10px;
+                border: 1px solid transparent;
+                border-radius: 8px;
+                background: none;
+                font: inherit;
+                font-size: 0.9em;
+                color: var(--text-primary);
+                text-align: left;
+                cursor: pointer;
+                word-break: break-all;
+            }
+            .gb-name-btn:hover { background: var(--card-bg); }
+            .gb-name-btn.active { background: var(--card-bg); border-color: var(--card-border); font-weight: 600; }
+            .gb-name-count { flex: 0 0 auto; font-size: 0.78em; color: var(--text-tertiary); }
+            #gb-thread { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding-right: 4px; }
+            .gb-thread-title { margin: 0 0 8px; font-size: 0.82em; color: var(--text-tertiary); }
+            .gb-thread-item { padding: 10px 0; border-bottom: 1px solid var(--card-border); }
+            .gb-thread-item:last-child { border-bottom: none; }
+            .gb-thread-time { margin-bottom: 4px; font-size: 0.74em; color: var(--text-tertiary); }
+            .gb-thread-text { font-size: 0.94em; line-height: 1.75; color: var(--text-primary); white-space: pre-wrap; word-break: break-word; }
+            @media (max-width: 700px) {
+                #guestbook-section { padding: 20px 16px; }
+                .gb-field-name { flex: 1 1 100%; }
+                .gb-panel-body { flex-direction: column; }
+                #gb-names {
+                    flex: none;
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    max-height: 120px;
+                    padding: 0 0 10px;
+                    border-right: none;
+                    border-bottom: 1px solid var(--card-border);
+                }
+                .gb-name-btn { width: auto; border: 1px solid var(--card-border); }
             }
             #left-sidebar,
             #right-sidebar {
@@ -211,81 +410,6 @@
                 color: var(--text-tertiary);
             }
 
-            /* ===== 留言板（停用中，样式保留） ===== */
-            #custom-comments {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 12px;
-                margin-top: 20px;
-            }
-            .message-item {
-                background: #fff;
-                padding: 12px 16px;
-                border: 1px solid #eee;
-                border-radius: 8px;
-                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-                max-width: 600px;
-                width: auto;
-            }
-            .message-item strong { color: #222; }
-            .message-time { font-size: 0.85em; color: #888; margin-left: 8px; }
-            .message-item p { margin: 6px 0 0; line-height: 1.6; color: #444; }
-            .toggle-more {
-                margin-top: 8px;
-                padding: 4px 10px;
-                font-size: 0.85em;
-                background: none;
-                border: 1px solid #ddd;
-                border-radius: 4px;
-                color: #888;
-                cursor: pointer;
-            }
-            .sub-message {
-                margin-top: 10px;
-                padding-top: 10px;
-                border-top: 1px dashed #eee;
-            }
-            .sub-message p { margin: 4px 0 0; }
-
-            /* ===== Waline（停用中） ===== */
-            #waline .wl-meta-head,
-            #waline .wl-cards,
-            #waline .wl-meta-foot {
-                display: none !important;
-            }
-            #waline .wl-panel {
-                background-image: url('/images/dongbaek.png');
-                background-size: cover;
-                background-position: center;
-                border: none;
-                box-shadow: none;
-                padding: 0;
-            }
-            #waline .wl-header {
-                background: transparent;
-                border-bottom: 1px dashed rgba(0,0,0,0.15);
-                padding: 8px 12px;
-            }
-            #waline .wl-header-item input {
-                background: transparent;
-                border: none;
-                color: #222 !important;
-            }
-            #waline .wl-editor { background: transparent; }
-            #waline .wl-textarea {
-                background: transparent !important;
-                color: #222 !important;
-                text-shadow: none;
-            }
-            #waline .wl-footer { background: transparent; }
-            #waline .wl-power { display: none; }
-            #waline .wl-header-item input,
-            #waline .wl-textarea {
-                font-family: system-ui;
-                font-weight: 600;
-            }
-
             /* ===== 并排容器 ===== */
             #feature-row {
                 display: grid;
@@ -298,168 +422,6 @@
             }
             @media (max-width: 600px) {
                 #feature-row { grid-template-columns: 1fr; }
-            }
-
-            /* ===== 占卜 ===== */
-            #oracle-section {
-                margin: 0;
-                padding: 28px 32px;
-                background: rgb(32, 32, 96);
-                border: 1px solid var(--card-border);
-                border-radius: 12px;
-                text-align: center;
-                transition: border-color 0.3s, box-shadow 0.3s;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                cursor: pointer;
-                position: relative;
-                overflow: hidden;
-                min-height: 180px;
-            }
-            #oracle-section:hover {
-                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-            }
-            #oracle-title {
-                font-size: 1.1em;
-                color: #fafafa;
-                margin: 0 0 8px;
-                letter-spacing: 0.05em;
-                position: relative;
-                z-index: 1;
-            }
-            #oracle-desc {
-                font-size: 0.9em;
-                color: #999;
-                margin: 0;
-                line-height: 1.6;
-                position: relative;
-                z-index: 1;
-            }
-            .oracle-star {
-                position: absolute;
-                color: #fff;
-                pointer-events: none;
-                user-select: none;
-                z-index: 0;
-                line-height: 1;
-            }
-
-            /* ===== 占卜弹窗 ===== */
-            #oracle-modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 100; align-items: center; justify-content: center; }
-            #oracle-modal.active { display: flex; }
-            #oracle-panel {
-                background: var(--panel-bg);
-                color: var(--panel-text);
-                border-radius: 16px;
-                padding: 36px 32px;
-                max-width: 500px;
-                width: 90%;
-                text-align: center;
-                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            }
-            #oracle-hint {
-                margin: 0 0 24px;
-                color: var(--text-tertiary);
-                font-size: 0.95em;
-            }
-            #oracle-cards {
-                display: flex;
-                justify-content: center;
-                margin-bottom: 20px;
-                padding-top: 10px;
-                padding-bottom: 60px;
-            }
-            .oracle-card {
-                width: 60px;
-                height: 90px;
-                perspective: 600px;
-                cursor: pointer;
-                transition: transform 0.4s ease, opacity 0.4s ease;
-                margin-left: -25px;
-                position: relative;
-            }
-            .oracle-card:first-child { margin-left: 0; }
-            .oracle-card:hover:not(.disabled) {
-                transform: translateY(12px);
-                z-index: 5;
-            }
-            .oracle-card.drawn { transform: translateY(35px); z-index: 10; }
-            .oracle-card.disabled { pointer-events: none; }
-            .oracle-card.dimmed { opacity: 0.15; }
-            .oracle-card-inner {
-                position: relative;
-                width: 100%;
-                height: 100%;
-                transition: transform 0.6s ease;
-                transform-style: preserve-3d;
-            }
-            .oracle-card.flipped .oracle-card-inner { transform: rotateY(180deg); }
-            .oracle-card-front,
-            .oracle-card-back {
-                position: absolute;
-                inset: 0;
-                backface-visibility: hidden;
-                border-radius: 8px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            .oracle-card-back {
-                background-image: url('/images/back.png');
-                background-size: cover;
-                background-position: center;
-                background-color: #2a2a2a;
-            }
-            .oracle-card-back::before { content: ""; }
-            .oracle-card-front {
-                background: #fff;
-                border: 1px solid #ddd;
-                transform: rotateY(180deg);
-                font-size: 0.75em;
-                padding: 6px;
-                text-align: center;
-                color: #333;
-                line-height: 1.3;
-                overflow: hidden;
-                word-break: break-all;
-            }
-            #oracle-result {
-                opacity: 0;
-                transition: opacity 0.5s;
-                margin-bottom: 20px;
-            }
-            #oracle-result.show { opacity: 1; }
-            #oracle-result-level {
-                font-size: 0.8em;
-                letter-spacing: 0.3em;
-                color: var(--text-tertiary);
-                margin-bottom: 12px;
-                min-height: 1.2em;
-            }
-            #oracle-result-text {
-                font-size: 1.05em;
-                line-height: 1.8;
-                color: var(--text-primary);
-                margin: 0;
-            }
-            #oracle-close {
-                background: none;
-                border: 1px solid var(--card-border);
-                border-radius: 6px;
-                padding: 6px 16px;
-                font-size: 0.9em;
-                color: var(--text-tertiary);
-                cursor: pointer;
-            }
-            #oracle-close:hover {
-                color: var(--text-primary);
-                border-color: var(--text-secondary);
-            }
-            @media (max-width: 400px) {
-                #oracle-panel { padding: 24px 16px; }
-                .oracle-card { width: 48px; height: 72px; }
-                #oracle-cards { gap: 6px; }
             }
 
             /* ===== 角色卡片 ===== */
@@ -669,11 +631,6 @@
 
         <!-- 并排功能区 -->
         <div id="feature-row">
-            <div id="oracle-section" role="button" tabindex="0">
-                <h2 id="oracle-title">未知的命运</h2>
-                <p id="oracle-desc">选择你观测的视角。</p>
-            </div>
-
             <div id="random-card" role="button" tabindex="0">
                 <h2 id="random-title">遵从骰子之意</h2>
                 <div id="random-number">--</div>
@@ -689,18 +646,6 @@
                 <h2 id="card-title">抽取特性！</h2>
                 <div id="card-name">加载中……</div>
                 <div id="card-skill"></div>
-            </div>
-        </div>
-
-        <div id="oracle-modal" role="dialog" aria-modal="true" aria-labelledby="oracle-hint">
-            <div id="oracle-panel">
-                <p id="oracle-hint">选择你观测的视角。</p>
-                <div id="oracle-cards"></div>
-                <div id="oracle-result">
-                    <div id="oracle-result-level"></div>
-                    <p id="oracle-result-text"></p>
-                </div>
-                <button id="oracle-close">关闭</button>
             </div>
         </div>
 
@@ -725,15 +670,46 @@
             </div>
         </div>
 
-        {{ if false }}
-        <div id="guestbook-section">
-            <h2>梦中的留言</h2>
-            <div id="custom-comments">
-                <p>构筑连结中。</p>
+        <section id="guestbook-section" aria-labelledby="gb-title">
+            <div class="gb-head">
+                <h2 id="gb-title">梦中的留言</h2>
+                <button type="button" class="gb-all-btn" id="gb-open-all">查看所有署名 ›</button>
             </div>
-            <div id="waline"></div>
+
+            <div id="gb-latest" aria-live="polite">
+                <div class="gb-empty">梦境的连结正在搭建……</div>
+            </div>
+
+            <form id="gb-form" autocomplete="off">
+                <div class="gb-row">
+                    <div class="gb-field gb-field-name">
+                        <label for="gb-name">署名</label>
+                        <input id="gb-name" name="name" type="text" maxlength="20" required placeholder="你的名字">
+                    </div>
+                    <div class="gb-field gb-field-text">
+                        <label for="gb-text">留言</label>
+                        <textarea id="gb-text" name="message" maxlength="500" rows="2" required placeholder="想说些什么？"></textarea>
+                    </div>
+                </div>
+                <div class="gb-after">
+                    <div class="gb-status" id="gb-status" role="status"></div>
+                    <button type="submit" id="gb-submit">留下</button>
+                </div>
+            </form>
+        </section>
+
+        <div id="gb-modal" role="dialog" aria-modal="true" aria-labelledby="gb-panel-title">
+            <div id="gb-panel">
+                <div class="gb-panel-head">
+                    <h3 id="gb-panel-title">所有署名</h3>
+                    <button type="button" id="gb-close">关闭</button>
+                </div>
+                <div class="gb-panel-body">
+                    <div id="gb-names"></div>
+                    <div id="gb-thread"></div>
+                </div>
+            </div>
         </div>
-        {{ end }}
 
         <script>
             function escapeHtml(text) {
@@ -790,111 +766,6 @@
                 }
             });
 
-            /* ===== 占卜 ===== */
-            let oracleItems = [];
-
-            fetch('/data/oracle.json')
-                .then(res => res.json())
-                .then(data => { oracleItems = Array.isArray(data) ? data : []; })
-                .catch(err => console.error('迷茫的未来。', err));
-
-            const oracleModal = document.getElementById('oracle-modal');
-            const oracleCardsEl = document.getElementById('oracle-cards');
-            const oracleResult = document.getElementById('oracle-result');
-            const oracleResultLevel = document.getElementById('oracle-result-level');
-            const oracleResultText = document.getElementById('oracle-result-text');
-            const oracleHint = document.getElementById('oracle-hint');
-            const oracleSection = document.getElementById('oracle-section');
-
-            function randomizeStars() {
-                if (!oracleSection) return;
-                oracleSection.querySelectorAll('.oracle-star').forEach(s => s.remove());
-                const count = 10;
-                for (let i = 0; i < count; i++) {
-                    const star = document.createElement('span');
-                    star.className = 'oracle-star';
-                    star.textContent = '✦';
-                    star.style.left = (Math.random() * 90 + 2) + '%';
-                    star.style.top = (Math.random() * 80 + 5) + '%';
-                    star.style.fontSize = (Math.random() * 0.7 + 0.5) + 'em';
-                    star.style.opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
-                    oracleSection.appendChild(star);
-                }
-            }
-
-            function openOracle() {
-                randomizeStars();
-                if (oracleItems.length === 0) return;
-                lockScroll(true);
-
-                oracleResult.classList.remove('show');
-                oracleResultLevel.textContent = '';
-                oracleResultText.textContent = '';
-                oracleHint.textContent = '选择一个观测的视角。';
-                oracleHint.style.display = '';
-
-                oracleCardsEl.innerHTML = '';
-                for (let i = 0; i < 5; i++) {
-                    const card = document.createElement('div');
-                    card.className = 'oracle-card';
-                    card.setAttribute('role', 'button');
-                    card.setAttribute('tabindex', '0');
-                    card.innerHTML = `
-                        <div class="oracle-card-inner">
-                            <div class="oracle-card-back"></div>
-                            <div class="oracle-card-front"></div>
-                        </div>
-                    `;
-                    card.addEventListener('click', () => pickCard(card));
-                    bindActivate(card, () => pickCard(card));
-                    oracleCardsEl.appendChild(card);
-                }
-
-                oracleModal.classList.add('active');
-            }
-
-            function pickCard(card) {
-                if (card.classList.contains('flipped') || card.classList.contains('drawn')) return;
-
-                const allCards = oracleCardsEl.querySelectorAll('.oracle-card');
-                allCards.forEach(c => c.classList.add('disabled'));
-
-                const item = oracleItems[Math.floor(Math.random() * oracleItems.length)];
-
-                const front = card.querySelector('.oracle-card-front');
-                if (front) front.textContent = item.name;
-
-                card.classList.add('drawn');
-                allCards.forEach(c => {
-                    if (c !== card) c.classList.add('dimmed');
-                });
-
-                setTimeout(() => {
-                    if (!card.isConnected) return;
-                    card.classList.add('flipped');
-                }, 400);
-                setTimeout(() => {
-                    if (!card.isConnected) return;
-                    oracleHint.style.display = 'none';
-                    oracleResultLevel.textContent = item.name || '';
-                    oracleResultText.textContent = item.text;
-                    oracleResult.classList.add('show');
-                }, 1000);
-            }
-
-            function closeOracle() {
-                oracleModal.classList.remove('active');
-                lockScroll(false);
-            }
-
-            oracleSection.addEventListener('click', openOracle);
-            bindActivate(oracleSection, openOracle);
-            document.getElementById('oracle-close').addEventListener('click', closeOracle);
-
-            oracleModal.addEventListener('click', (e) => {
-                if (e.target === oracleModal) closeOracle();
-            });
-
             /* ===== 随机数 ===== */
             const randomModal = document.getElementById('random-modal');
             const randomResult = document.getElementById('random-result');
@@ -939,7 +810,6 @@
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
-                    if (oracleModal.classList.contains('active')) closeOracle();
                     if (randomModal.classList.contains('active')) closeRandom();
                 }
             });
@@ -984,34 +854,222 @@
                     `).join('');
                 })
                 .catch(err => console.error('连接失败。', err));
-        </script>
+            /* ===== 留言板 ===== */
+            const GUESTBOOK_API = '/api/messages';
+            const gbLatestEl = document.getElementById('gb-latest');
+            const gbNamesEl = document.getElementById('gb-names');
+            const gbThreadEl = document.getElementById('gb-thread');
+            const gbModal = document.getElementById('gb-modal');
+            const gbStatusEl = document.getElementById('gb-status');
+            const gbForm = document.getElementById('gb-form');
+            const gbSubmit = document.getElementById('gb-submit');
+            let gbMessages = [];
+            let gbSelectedName = null;
 
-        {{ if false }}
-        <script type="module">
-            import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
-
-            init({
-                el: '#waline',
-                serverURL: 'https://waline-on-worker.maths-net-2026-09.workers.dev',
-                lang: 'zh-CN',
-                comment: false,
-                meta: ['nick'],
-                requiredMeta: ['nick'],
+            function gbPad(n) { return (n < 10 ? '0' : '') + n; }
+            function gbParseDate(value) {
+                if (!value) return null;
+                let text = String(value).trim();
+                if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(text)) text = text.replace(' ', 'T') + 'Z';
+                const d = new Date(text);
+                return isNaN(d.getTime()) ? null : d;
+            }
+            function gbFormatDate(date, withTime) {
+                if (!date) return '';
+                const datePart = date.getFullYear() + '-' + gbPad(date.getMonth() + 1) + '-' + gbPad(date.getDate());
+                return withTime ? datePart + ' ' + gbPad(date.getHours()) + ':' + gbPad(date.getMinutes()) : datePart;
+            }
+            function gbNormalizeMessages(list) {
+                if (!Array.isArray(list)) return [];
+                return list.map(m => ({
+                    name: String(m && m.name != null ? m.name : '').trim(),
+                    message: String(m && m.message != null ? m.message : ''),
+                    createdAt: gbParseDate(m && m.created_at) || new Date(0)
+                })).filter(m => m.name && m.message)
+                  .sort((a, b) => b.createdAt - a.createdAt);
+            }
+            function gbFetchMessages() {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 10000);
+                return fetch(GUESTBOOK_API, { signal: controller.signal })
+                    .then(res => {
+                        if (!res.ok) throw new Error('留言板请求失败（' + res.status + '）');
+                        return res.json();
+                    })
+                    .finally(() => clearTimeout(timer));
+            }
+            function gbGroupMessages() {
+                const map = new Map();
+                gbMessages.forEach(m => {
+                    if (!map.has(m.name)) map.set(m.name, []);
+                    map.get(m.name).push(m);
+                });
+                return Array.from(map.entries())
+                    .map(([name, msgs]) => ({ name: name, msgs: msgs }))
+                    .sort((a, b) => b.msgs[0].createdAt - a.msgs[0].createdAt);
+            }
+            function gbRenderLatest() {
+                gbLatestEl.textContent = '';
+                if (!gbMessages.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'gb-empty';
+                    empty.textContent = '还没有留言，来做第一个署名的人吧。';
+                    gbLatestEl.appendChild(empty);
+                    return;
+                }
+                const seen = new Set();
+                let shown = 0;
+                for (const m of gbMessages) {
+                    if (seen.has(m.name)) continue;
+                    seen.add(m.name);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'gb-msg';
+                    btn.addEventListener('click', () => gbOpenModal(m.name));
+                    const meta = document.createElement('div');
+                    meta.className = 'gb-msg-meta';
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'gb-msg-name';
+                    nameEl.textContent = m.name;
+                    const timeEl = document.createElement('span');
+                    timeEl.className = 'gb-msg-time';
+                    timeEl.textContent = gbFormatDate(m.createdAt, false);
+                    meta.appendChild(nameEl);
+                    meta.appendChild(timeEl);
+                    const textEl = document.createElement('div');
+                    textEl.className = 'gb-msg-text';
+                    textEl.textContent = m.message;
+                    btn.appendChild(meta);
+                    btn.appendChild(textEl);
+                    gbLatestEl.appendChild(btn);
+                    shown += 1;
+                    if (shown >= 5) break;
+                }
+            }
+            function gbRenderModal() {
+                gbNamesEl.textContent = '';
+                gbThreadEl.textContent = '';
+                const groups = gbGroupMessages();
+                if (!groups.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'gb-empty';
+                    empty.textContent = '还没有任何署名。';
+                    gbThreadEl.appendChild(empty);
+                    return;
+                }
+                if (!gbSelectedName || !groups.some(g => g.name === gbSelectedName)) {
+                    gbSelectedName = groups[0].name;
+                }
+                groups.forEach(g => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'gb-name-btn' + (g.name === gbSelectedName ? ' active' : '');
+                    btn.addEventListener('click', () => { gbSelectedName = g.name; gbRenderModal(); });
+                    const nm = document.createElement('span');
+                    nm.textContent = g.name;
+                    const count = document.createElement('span');
+                    count.className = 'gb-name-count';
+                    count.textContent = String(g.msgs.length);
+                    btn.appendChild(nm);
+                    btn.appendChild(count);
+                    gbNamesEl.appendChild(btn);
+                });
+                const current = groups.find(g => g.name === gbSelectedName);
+                if (!current) return;
+                const title = document.createElement('div');
+                title.className = 'gb-thread-title';
+                title.textContent = current.name + ' 的全部留言（' + current.msgs.length + '）';
+                gbThreadEl.appendChild(title);
+                current.msgs.forEach(m => {
+                    const item = document.createElement('div');
+                    item.className = 'gb-thread-item';
+                    const time = document.createElement('div');
+                    time.className = 'gb-thread-time';
+                    time.textContent = gbFormatDate(m.createdAt, true);
+                    const body = document.createElement('div');
+                    body.className = 'gb-thread-text';
+                    body.textContent = m.message;
+                    item.appendChild(time);
+                    item.appendChild(body);
+                    gbThreadEl.appendChild(item);
+                });
+            }
+            function gbOpenModal(name) {
+                gbSelectedName = name || null;
+                gbRenderModal();
+                gbModal.classList.add('active');
+                lockScroll(true);
+                document.getElementById('gb-close')?.focus();
+            }
+            function gbCloseModal() {
+                gbModal.classList.remove('active');
+                lockScroll(false);
+            }
+            function gbSetStatus(text, isError) {
+                gbStatusEl.textContent = text || '';
+                gbStatusEl.className = 'gb-status' + (text ? (isError ? ' err' : ' ok') : '');
+            }
+            function gbLoad() {
+                return gbFetchMessages().then(list => {
+                    gbMessages = gbNormalizeMessages(list);
+                    gbRenderLatest();
+                    if (gbModal.classList.contains('active')) gbRenderModal();
+                }).catch(err => {
+                    console.error('留言板加载失败', err);
+                    gbLatestEl.textContent = '';
+                    const empty = document.createElement('div');
+                    empty.className = 'gb-empty';
+                    empty.textContent = '留言板暂时连不上，请稍后再试。';
+                    gbLatestEl.appendChild(empty);
+                });
+            }
+            document.getElementById('gb-open-all')?.addEventListener('click', () => gbOpenModal(null));
+            document.getElementById('gb-close')?.addEventListener('click', gbCloseModal);
+            gbModal?.addEventListener('click', e => { if (e.target === gbModal) gbCloseModal(); });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && gbModal.classList.contains('active')) gbCloseModal();
             });
-
-            const walineEl = document.getElementById('waline');
-            let timer = null;
-            const observer = new MutationObserver(() => {
-                clearTimeout(timer);
-                timer = setTimeout(() => {
-                    if (typeof window.loadCustomComments === 'function') {
-                        window.loadCustomComments();
+            gbForm?.addEventListener('submit', e => {
+                e.preventDefault();
+                const nameInput = document.getElementById('gb-name');
+                const textInput = document.getElementById('gb-text');
+                const name = nameInput.value.trim();
+                const message = textInput.value.trim();
+                if (!name || !message) {
+                    gbSetStatus('署名和留言都要写哦。', true);
+                    return;
+                }
+                gbSubmit.disabled = true;
+                gbSetStatus('正在送达……', false);
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 10000);
+                fetch(GUESTBOOK_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name, message: message }),
+                    signal: controller.signal
+                }).then(res => {
+                    if (!res.ok) {
+                        return res.json().catch(() => ({})).then(data => {
+                            throw new Error(data.error || '留言失败');
+                        });
                     }
-                }, 1500);
+                    return res.json();
+                }).then(() => {
+                    textInput.value = '';
+                    gbSetStatus('留言已送达。', false);
+                    return gbLoad();
+                }).catch(err => {
+                    console.error('留言发送失败', err);
+                    gbSetStatus(err.name === 'AbortError' ? '留言板暂时连不上，请稍后再试。' : (err.message || '留言失败，请稍后再试。'), true);
+                }).finally(() => {
+                    clearTimeout(timer);
+                    gbSubmit.disabled = false;
+                });
             });
-            observer.observe(walineEl, { childList: true, subtree: true });
+            gbLoad();
         </script>
-        {{ end }}
+
         {{ partial "footer.html" . }}
     </article>
 
